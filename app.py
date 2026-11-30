@@ -1,11 +1,13 @@
 # -*- coding: utf-8 -*-
 """
-КОМПИЛЯТОР ПЛАТФОРМЫ «МИР МИР» (app.py — Релиз v5.1)
-- Адаптивная мобильная шапка без висящих кнопок.
-- Чистая Яндекс.Карта (pm2gnm) с контрастными плашками без белой карточки и рекламы.
-- Двусторонняя синхронизация задач (tz_mirmir.json <-> ntfy.sh <-> localStorage).
-- Рабочий поиск Wikimedia (gsrnamespace=6), Openverse HD и кроп водяного знака AI.
-- Гарантированный интерактивный выбор режима [1 / 2 / 3] при запуске из run.bat.
+КОМПИЛЯТОР ПЛАТФОРМЫ ВЕГАН-КАФЕ «МИР МИР» (app.py — Релиз v1.0)
+- Чистая система логов и задач (старт с Релиза v1.0 • Сборка #1).
+- Адаптивная мобильная шапка и стеклянные кнопки навигации под картой.
+- Чистая Яндекс.Карта (зелёная метка pm2gnm) без рекламного баннера.
+- Умный режим фото без обрезки (Ambient Blur Backdrop) на всех карточках.
+- Полное управление блюдами в Шестерёнке: редактирование текста/цен,
+  добавление новых блюд, загрузка фото с ПК (со сжатием Canvas), галерея,
+  Wikimedia, Openverse HD, GastroBank HD, архив ВК и Flux/Turbo AI.
 """
 import os
 import sys
@@ -34,24 +36,19 @@ LOGS_DIR = os.path.join(BASE_DIR, "logs")
 os.makedirs(LOGS_DIR, exist_ok=True)
 
 VK_PUBLIC_URL = "https://vk.com/mirmir.cafe"
-NTFY_SYNC_TOPIC = "mirmir_tz_sync_nn45_v30"
+NTFY_SYNC_TOPIC = "mirmir_tz_sync_nn45_v10"
 OLD_DIRS_TO_CHECK = [DEFAULT_MIRMIR_ROOT, PARENT_DIR]
 
 MASTER_TASKS_DEFAULT = [
-    {"id": "t_1", "date": "08.11.2026 12:10", "title": "1. Трёхмодульная архитектура (menu_data.py + template.html + app.py) и деплой", "done": True, "comment": "Сборка и синхронизация с GitHub Pages работают штатно."},
-    {"id": "t_2", "date": "26.11.2026 12:30", "title": "2. Первый экран слева: слайдер зала (5 фото) с умным фоном без обрезки", "done": True, "comment": "Диван и вывеска видны целиком на размытом фоне в тон."},
-    {"id": "t_3", "date": "09.11.2026 15:05", "title": "3. Первый экран справа: 3D-карусель бланков меню + 2 карточки спешлов", "done": True, "comment": "Сбалансированная карусель и 2 крупные карточки спешлов."},
-    {"id": "t_4", "date": "09.11.2026 16:30", "title": "4. Плашка «Подача блюд может отличаться» на карточках и в лайтбоксе", "done": True, "comment": "Отображается на миниатюрах и при полноэкранном увеличении."},
-    {"id": "t_5", "date": "10.11.2026 11:15", "title": "5. Обработка системной кнопки «Назад» (popstate) на смартфонах", "done": True, "comment": "Закрывает открытое модальное окно без выхода с сайта."},
-    {"id": "t_6", "date": "12.11.2026 10:15", "title": "6. Автоскролл новостей влево + кнопки ◀ ▶ + «⏮️ К последним постам»", "done": True, "comment": "Плавный тикер с паузой при наведении и клике по стрелкам."},
-    {"id": "t_7", "date": "26.11.2026 12:30", "title": "7. Адаптивная мобильная шапка (симметричная сетка кнопок) и ширина ПК 1320px", "done": True, "comment": "Логотип в ряд с заголовком, меню во всю ширину, Магазин и Корзина 50/50."},
-    {"id": "t_8", "date": "26.11.2026 12:30", "title": "8. Чистая Яндекс.Карта (зелёная метка) с контрастными плашками без рекламы", "done": True, "comment": "Убрана белая карточка Яндекса и нижний рекламный баннер."},
-    {"id": "t_9", "date": "26.11.2026 12:30", "title": "9. Автономный Конструктор окон и фото (включается строго в Шестерёнке)", "done": True, "comment": "Вынесен в live_constructor.py, рабочие +/- и «Применить»."},
-    {"id": "t_10", "date": "26.11.2026 12:30", "title": "10. Поиск фото Wikimedia/Openverse, фотореалистичный AI и кроп водяного знака", "done": True, "comment": "Исправлен запрос Wikimedia (gsrnamespace=6), убран логотип pollinations."},
-    {"id": "t_11", "date": "26.11.2026 12:30", "title": "11. Витрина «Меню кафе по разделам» (9 карточек) с правильными фото", "done": True, "comment": "Исправлены обложки Лапши, Барного меню и Десертов."},
-    {"id": "t_12", "date": "11.11.2026 15:20", "title": "12. Временное отключение блюд и удаление с 3 подтверждениями", "done": True, "comment": "Доступно в карточке каждого блюда в Шестерёнке."},
-    {"id": "t_13", "date": "26.11.2026 12:30", "title": "13. Двусторонняя синхронизация ТЗ (ntfy.sh + tz_mirmir.json) и логи logs/", "done": True, "comment": "Новые задачи с сайта подтягиваются в tz_mirmir.json при сборке."},
-    {"id": "t_14", "date": "26.11.2026 12:30", "title": "14. Интерактивный выбор режима [1/2/3] при запуске через run.bat", "done": True, "comment": "Сборка всегда запрашивает режим локально, кроме GitHub Actions."}
+    {"id": "t_1", "date": "30.11.2026 12:00", "title": "1. Модульная сборка платформы (menu_data.py + template.html + app.py) и деплой на GitHub Pages", "done": True, "comment": "Чистый релиз v1.0, автоматическая синхронизация с репозиторием."},
+    {"id": "t_2", "date": "30.11.2026 12:00", "title": "2. Первый экран: слайдер зала, 3D-карусель меню и карточки сезонных спешлов", "done": True, "comment": "Все фото выводятся целиком на размытом фоне в тон без обрезки."},
+    {"id": "t_3", "date": "30.11.2026 12:00", "title": "3. Адаптивная мобильная шапка (1 ряд кнопок) и сбалансированная ширина ПК (1320px)", "done": True, "comment": "Компактные статусы, ровная сетка кнопок и быстрая лента категорий."},
+    {"id": "t_4", "date": "30.11.2026 12:00", "title": "4. Живая Яндекс.Карта с зелёной меткой без рекламы и стеклянные кнопки навигации", "done": True, "comment": "Открытая карта на мобильном, ориентиры проезда и кнопка скрытия плашек."},
+    {"id": "t_5", "date": "30.11.2026 12:00", "title": "5. Электронное меню, витрина разделов, конструктор Боула, Магазин кафе и корзина", "done": True, "comment": "Поддержка выбора объёма, плашка подачи, лайтбокс и свайп «Назад»."},
+    {"id": "t_6", "date": "30.11.2026 12:00", "title": "6. Лента новостей ВК с автоскроллом, ручной прокруткой и кнопкой «К последним постам»", "done": True, "comment": "Кэширование постов при таймауте API и фильтрация закрепов."},
+    {"id": "t_7", "date": "30.11.2026 12:00", "title": "7. Панель управления (Шестерёнка): редактирование блюд, загрузка фото с ПК и поиск/ИИ", "done": True, "comment": "Сжатие фото через Canvas, правка цен/состава, отключение и удаление блюд."},
+    {"id": "t_8", "date": "30.11.2026 12:00", "title": "8. Автономный Конструктор окон и фото (live_constructor.py)", "done": True, "comment": "Скрыт по умолчанию, включается из Шестерёнки, сохраняет размеры и кроп."},
+    {"id": "t_9", "date": "30.11.2026 12:00", "title": "9. Синхронизация задач (tz_mirmir.json ↔ ntfy.sh) и интеграция с vision_parser.py", "done": True, "comment": "Подхват утверждённых фото из approved_menu_photos.json и ведение логов."}
 ]
 
 
@@ -133,6 +130,56 @@ def prepare_and_clean_assets():
                     os.remove(os.path.join(img_d, fn))
                 except Exception:
                     pass
+
+
+def migrate_legacy_logs_to_clean_v1():
+    """
+    Однократно сбрасывает черновую историю версий v3/v4/v5 в архив logs/,
+    чтобы сайт и сборка стартовали с чистого Релиза v1.0 • Сборка #1.
+    Утверждённые фото блюд и пользовательские блюда в tz_mirmir.json сохраняются.
+    """
+    need_reset_history = False
+    if os.path.exists("build_history.json"):
+        try:
+            raw_hist = open("build_history.json", "r", encoding="utf-8").read()
+            if any(marker in raw_hist for marker in ["v4.", "v5.", "v3.", "Argon", "Милорд"]):
+                need_reset_history = True
+        except Exception:
+            need_reset_history = True
+
+    if need_reset_history:
+        try:
+            shutil.copy2("build_history.json", os.path.join(LOGS_DIR, "archive_pre_v1_build_history.json"))
+            os.remove("build_history.json")
+        except Exception:
+            pass
+        try:
+            open("run_counter.txt", "w", encoding="utf-8").write("0")
+        except Exception:
+            pass
+        latest_log_p = os.path.join(LOGS_DIR, "logs_latest.txt")
+        if os.path.exists(latest_log_p):
+            try:
+                shutil.move(latest_log_p, os.path.join(LOGS_DIR, "archive_pre_v1_logs_latest.txt"))
+            except Exception:
+                pass
+
+    if os.path.exists("tz_mirmir.json"):
+        try:
+            tz_raw = open("tz_mirmir.json", "r", encoding="utf-8").read()
+            if any(m in tz_raw for m in ["Аудит Claude", "v4.", "v5.", "v3.", "Милорд"]):
+                shutil.copy2("tz_mirmir.json", os.path.join(LOGS_DIR, "archive_pre_v1_tz.json"))
+                old_tz = json.loads(tz_raw)
+                clean_tz = {
+                    "version": "1.0",
+                    "tasks": [dict(t) for t in MASTER_TASKS_DEFAULT],
+                    "dishes": old_tz.get("dishes", {}) if isinstance(old_tz, dict) else {},
+                    "custom_dishes": old_tz.get("custom_dishes", []) if isinstance(old_tz, dict) else [],
+                    "dish_edits": old_tz.get("dish_edits", {}) if isinstance(old_tz, dict) else {}
+                }
+                json.dump(clean_tz, open("tz_mirmir.json", "w", encoding="utf-8"), ensure_ascii=False, indent=2)
+        except Exception:
+            pass
 
 
 def is_pinned_menu_post(text_str, is_pinned_flag=0):
@@ -224,7 +271,7 @@ def fetch_vk_wall_posts():
 
 
 def fetch_ntfy_tasks_updates():
-    """Забирает последние пользовательские правки задач из облачного канала ntfy.sh."""
+    """Забирает последние пользовательские правки задач из канала ntfy.sh."""
     latest_tasks = []
     latest_ts = 0
     try:
@@ -253,7 +300,7 @@ def fetch_ntfy_tasks_updates():
 
 
 def sync_tz_and_build_logs():
-    tz_data = {"tasks": [], "dishes": {}, "custom_dishes": []}
+    tz_data = {"version": "1.0", "tasks": [], "dishes": {}, "custom_dishes": [], "dish_edits": {}}
     if os.path.exists("tz_mirmir.json"):
         try:
             loaded = json.load(open("tz_mirmir.json", "r", encoding="utf-8"))
@@ -264,7 +311,6 @@ def sync_tz_and_build_logs():
 
     by_id = {str(t["id"]): t for t in tz_data.get("tasks", []) if isinstance(t, dict) and t.get("id")}
 
-    # Подтягиваем свежие задачи и правки из ntfy.sh (с сайта)
     ntfy_tasks = fetch_ntfy_tasks_updates()
     if ntfy_tasks:
         write_file_log(f"[SYNC] Получено записей задач из ntfy.sh: {len(ntfy_tasks)}")
@@ -294,19 +340,15 @@ def sync_tz_and_build_logs():
         else:
             merged.append(dict(d_t))
 
-    # Пользовательские задачи (t_u_*) ставим наверх, остальные (t_15..t_22) сохраняем снизу
     custom_user_tasks = []
-    extra_legacy_tasks = []
     for k, v in by_id.items():
-        if len(str(v.get("title", ""))) > 3:
+        if str(k).startswith("t_u_") and len(str(v.get("title", ""))) > 2:
             v["title"] = sanitize_text(v.get("title", ""))
             v["comment"] = sanitize_text(v.get("comment", ""))
-            if str(k).startswith("t_u_"):
-                custom_user_tasks.append(v)
-            else:
-                extra_legacy_tasks.append(v)
+            custom_user_tasks.append(v)
 
-    tz_data["tasks"] = custom_user_tasks + merged + extra_legacy_tasks
+    tz_data["version"] = "1.0"
+    tz_data["tasks"] = custom_user_tasks + merged
     json.dump(tz_data, open("tz_mirmir.json", "w", encoding="utf-8"), ensure_ascii=False, indent=2)
 
     cnt = 1
@@ -320,14 +362,19 @@ def sync_tz_and_build_logs():
     logs = json.load(open("build_history.json", "r", encoding="utf-8")) if os.path.exists("build_history.json") else []
     now_str = datetime.now().strftime("%d.%m.%Y %H:%M")
     logs.insert(0, {
-        "version": f"Релиз v5.1 • Сборка #{cnt}",
+        "version": f"Релиз v1.0 • Сборка #{cnt}",
         "timestamp": now_str,
-        "model": "Релиз v5.1: Мобильная шапка + Чистая карта с меткой + Синхронизация ТЗ + Wikimedia/AI фикс",
-        "status": "Выровнены кнопки на мобильной версии, убрана белая карточка и реклама на карте, починены ТЗ, поиск фото и меню run.bat.",
+        "model": "Платформа веган-кафе «Мир Мир» (v1.0)",
+        "status": (
+            "Базовый релиз платформы: адаптивная витрина, электронное меню, карта проезда, "
+            "панель управления блюдами с загрузкой фото с ПК и автономный конструктор."
+            if cnt == 1 else
+            f"Плановое обновление данных и пересборка платформы (сборка #{cnt})."
+        ),
         "stats": f"Дата сборки: {now_str}"
     })
-    json.dump(logs[:60], open("build_history.json", "w", encoding="utf-8"), ensure_ascii=False, indent=2)
-    return tz_data, logs[:60], cnt
+    json.dump(logs[:40], open("build_history.json", "w", encoding="utf-8"), ensure_ascii=False, indent=2)
+    return tz_data, logs[:40], cnt
 
 
 def load_approved_vision_overrides():
@@ -351,6 +398,7 @@ def load_approved_vision_overrides():
 def upgrade_template_html_in_place(tpl_html):
     tpl_html = sanitize_text(tpl_html)
     tpl_html = tpl_html.replace("🔍 Лупа", "🔍").replace("Лупа 🔍", "🔍")
+    tpl_html = tpl_html.replace('imgEl.style.objectFit = "cover";', '// objectFit управляется Ambient Backdrop')
 
     if 'name="robots"' not in tpl_html:
         tpl_html = tpl_html.replace("<head>", '<head>\n  <meta name="robots" content="noindex, nofollow">', 1)
@@ -367,9 +415,9 @@ def upgrade_template_html_in_place(tpl_html):
         if brace_pos != -1:
             tpl_html = tpl_html[: brace_pos + 1] + "\n"
 
-    v50_js = r"""
-    // === ЧИСТОЕ КЛИЕНТСКОЕ ЯДРО ПЛАТФОРМЫ «МИР МИР» (v5.1) ===
-    const NTFY_SYNC_URL = "https://ntfy.sh/mirmir_tz_sync_nn45_v30";
+    v10_js = r"""
+    // === КЛИЕНТСКОЕ ЯДРО ПЛАТФОРМЫ «МИР МИР» (Релиз v1.0) ===
+    const NTFY_SYNC_URL = "https://ntfy.sh/mirmir_tz_sync_nn45_v10";
     window.hubActiveTab = window.hubActiveTab || "dishes72";
     window.hubDishCategoryFilter = window.hubDishCategoryFilter || "Все";
     window.hubDishSearchQuery = window.hubDishSearchQuery || "";
@@ -379,6 +427,59 @@ def upgrade_template_html_in_place(tpl_html):
     window.dishVariantStep = window.dishVariantStep || {};
     window.dishDiagLogs = window.dishDiagLogs || {};
     window.dishAddPanelOpen = Boolean(window.dishAddPanelOpen);
+    window.editingDishIdx = null;
+    window.readyGalleryTargetMode = "dish";
+
+    if (typeof window.esc !== "function") {
+      window.esc = function(s) {
+        return String(s || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      };
+    }
+
+    function escJs(s) {
+      return String(s || "")
+        .replace(/\\/g, "\\\\")
+        .replace(/'/g, "\\'")
+        .replace(/"/g, "&quot;")
+        .replace(/\r?\n/g, " ");
+    }
+
+    // Универсальное сжатие фото с ПК через Canvas (чтобы не переполнять localStorage)
+    window.compressImageFileToDataUrl = function(file, maxSide, quality, onDone) {
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(ev) {
+        const img = new Image();
+        img.onload = function() {
+          const canvas = document.createElement("canvas");
+          let w = img.width, h = img.height;
+          const limit = maxSide || 850;
+          if (w > limit || h > limit) {
+            if (w > h) { h = Math.round(h * limit / w); w = limit; }
+            else { w = Math.round(w * limit / h); h = limit; }
+          }
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, w, h);
+          try {
+            const compressed = canvas.toDataURL("image/jpeg", quality || 0.84);
+            onDone(compressed);
+          } catch (e) {
+            onDone(ev.target.result);
+          }
+        };
+        img.onerror = function() {
+          if (typeof showToast === "function") showToast("❌ Не удалось прочитать изображение");
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    };
 
     const VERIFIED_CATEGORY_PHOTOS = {
       "Сезонные спешлы от Шефа": "img/vk_5085_1.jpg",
@@ -433,7 +534,6 @@ def upgrade_template_html_in_place(tpl_html):
           .mirmir-nocrop-wrap > *:not(.mirmir-nocrop-bg):not(img) {
             z-index: 5;
           }
-          /* Авто-обрезка нижнего логотипа pollinations.ai на ИИ-генерациях */
           img[src*="pollinations.ai"] {
             object-fit: cover !important;
             object-position: center 15% !important;
@@ -471,7 +571,20 @@ def upgrade_template_html_in_place(tpl_html):
       });
     };
 
-    // 2. Отключение (полупрозрачность) и удаление блюд (3 подтверждения)
+    // 2. Хранение правок блюд (текст + фото), отключение и удаление
+    window.getDishEditsMap = function() {
+      try { return JSON.parse(localStorage.getItem("mirmir_dish_edits_v10") || "{}"); } catch (e) { return {}; }
+    };
+    window.saveDishEditsMap = function(map) {
+      try {
+        localStorage.setItem("mirmir_dish_edits_v10", JSON.stringify(map));
+        return true;
+      } catch (e) {
+        alert("Память браузера переполнена для сохранения большого фото. Выберите фото меньшего размера или ссылку.");
+        return false;
+      }
+    };
+
     window.getDisabledDishesMap = function() {
       try { return JSON.parse(localStorage.getItem("mirmir_disabled_dishes_v1") || "{}"); } catch (e) { return {}; }
     };
@@ -515,14 +628,37 @@ def upgrade_template_html_in_place(tpl_html):
     function loadCustomAddedDishes() {
       try { return JSON.parse(localStorage.getItem("mirmir_custom_dishes_v1") || "[]"); } catch (e) { return []; }
     }
+
     function syncMenuWithCustomAndDeleted() {
       if (!DATA.menu) DATA.menu = [];
       loadCustomAddedDishes().forEach(cd => {
-        if (cd && cd.name && !DATA.menu.some(m => m.name === cd.name)) DATA.menu.unshift(cd);
+        if (cd && cd.name && !DATA.menu.some(m => m.id === cd.id || m.name === cd.name)) {
+          DATA.menu.unshift(cd);
+        }
       });
       const delMap = window.getDeletedDishesMap();
       DATA.menu = DATA.menu.filter(d => !delMap[d.name]);
+
+      const edits = window.getDishEditsMap();
       DATA.menu.forEach(d => {
+        const key = d.id || d.name;
+        const ed = edits[key] || edits[d.name];
+        if (ed) {
+          if (ed.name) d.name = ed.name;
+          if (ed.category) d.category = ed.category;
+          if (ed.weight !== undefined) d.weight = ed.weight;
+          if (ed.desc !== undefined) d.desc = ed.desc;
+          if (ed.price !== undefined && !isNaN(Number(ed.price))) {
+            const np = Number(ed.price);
+            d.price = np;
+            if (d.sizes && d.sizes.length) d.sizes[0].price = np;
+          }
+          if (ed.photo) {
+            d.photo = ed.photo;
+            d.photo_type = "real";
+            d.is_manual_override = true;
+          }
+        }
         const ph = String(d.photo || "");
         if (ph.includes("macro_mushrooms_raw") || ph.includes("macro_rice_noodles") || ph.includes("ai_v") || ph.includes("ingr_")) {
           d.photo = VERIFIED_CATEGORY_PHOTOS[d.category] || "img/vk_5128_1.jpg";
@@ -579,12 +715,12 @@ def upgrade_template_html_in_place(tpl_html):
     window.renderCategoryShowcaseAndRail = function() {
       syncMenuWithCustomAndDeleted();
       const cats = Array.from(new Set((DATA.menu || []).map(d => d.category)));
-      const rail = document.getElementById("v45-quick-cats-strip");
+      const rail = document.getElementById("v10-quick-cats-strip");
       if (rail) {
         rail.innerHTML =
           '<button type="button" onclick="openMenu(\'Все\')" class="px-3 py-1.5 rounded-full bg-[#2E3D28] text-[#F2B880] text-xs font-extrabold whitespace-nowrap cursor-pointer">📖 Все блюда (' + DATA.menu.length + ')</button>' +
           cats.map(c =>
-            '<button type="button" onclick="openMenu(\'' + esc(c) + '\')" class="px-3 py-1.5 rounded-full bg-white hover:bg-amber-50 text-[#2E3D28] border border-stone-300 text-xs font-extrabold whitespace-nowrap cursor-pointer transition">' + esc(c) + '</button>'
+            '<button type="button" onclick="openMenu(\'' + escJs(c) + '\')" class="px-3 py-1.5 rounded-full bg-white hover:bg-amber-50 text-[#2E3D28] border border-stone-300 text-xs font-extrabold whitespace-nowrap cursor-pointer transition">' + esc(c) + '</button>'
           ).join("");
       }
 
@@ -594,7 +730,7 @@ def upgrade_template_html_in_place(tpl_html):
         grid.innerHTML = cats.filter(c => c !== "Дополнительно").slice(0, 9).map(c => {
           const items = DATA.menu.filter(d => d.category === c);
           const photo = VERIFIED_CATEGORY_PHOTOS[c] || (items[0] ? items[0].photo : "img/vk_5085_1.jpg");
-          return '<div onclick="openMenu(\'' + esc(c) + '\')" class="zoom-card bg-[#FFFDF9] rounded-3xl p-3 border border-[#556432]/25 shadow-sm flex flex-col justify-between gap-2.5 cursor-pointer">' +
+          return '<div onclick="openMenu(\'' + escJs(c) + '\')" class="zoom-card bg-[#FFFDF9] rounded-3xl p-3 border border-[#556432]/25 shadow-sm flex flex-col justify-between gap-2.5 cursor-pointer">' +
             '<div class="relative h-44 rounded-2xl overflow-hidden bg-[#1D2918]">' +
               '<img src="' + esc(photo) + '" alt="' + esc(c) + '" class="w-full h-full">' +
               '<div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/15 to-transparent pointer-events-none"></div>' +
@@ -644,10 +780,10 @@ def upgrade_template_html_in_place(tpl_html):
         const pr = d.sizes ? d.sizes[0].price : d.price;
         return '<div onclick="openMenu(\'Сезонные спешлы от Шефа\')" class="zoom-card bg-[#FDF8F2] text-stone-900 rounded-2xl p-2.5 flex flex-col justify-between gap-2 cursor-pointer shadow-lg border-2 border-[#F2B880]/70">' +
           '<div class="relative h-32 sm:h-36 w-full rounded-xl overflow-hidden bg-[#1D2918]">' +
-            '<img src="' + esc(d.photo) + '" onclick="event.stopPropagation();openSuperZoom(this.src, \'' + esc(d.name) + '\')" class="w-full h-full cursor-zoom-in">' +
+            '<img src="' + esc(d.photo) + '" onclick="event.stopPropagation();openSuperZoom(this.src, \'' + escJs(d.name) + '\')" class="w-full h-full cursor-zoom-in">' +
             '<span class="absolute top-1.5 left-1.5 px-2 py-0.5 rounded-md bg-black/75 text-[#F2B880] text-[9px] font-extrabold">' + esc(d.weight || "Хит шефа") + '</span>' +
             '<span class="absolute bottom-1.5 left-1.5 px-1.5 py-0.5 rounded bg-black/75 text-white text-[8px] font-bold">🍽️ Подача может отличаться</span>' +
-            '<button type="button" title="Увеличить" onclick="event.stopPropagation();openSuperZoom(\'' + esc(d.photo) + '\', \'' + esc(d.name) + '\')" class="absolute bottom-1.5 right-1.5 w-7 h-7 rounded-full bg-black/75 hover:bg-[#D48238] text-white text-xs flex items-center justify-center cursor-pointer shadow">🔍</button>' +
+            '<button type="button" title="Увеличить" onclick="event.stopPropagation();openSuperZoom(\'' + escJs(d.photo) + '\', \'' + escJs(d.name) + '\')" class="absolute bottom-1.5 right-1.5 w-7 h-7 rounded-full bg-black/75 hover:bg-[#D48238] text-white text-xs flex items-center justify-center cursor-pointer shadow">🔍</button>' +
           '</div>' +
           '<div class="space-y-1">' +
             '<div class="font-serif font-bold text-sm sm:text-base text-[#2E3D28] leading-tight line-clamp-2">' + esc(d.name) + '</div>' +
@@ -669,7 +805,7 @@ def upgrade_template_html_in_place(tpl_html):
       if (stage3d) stage3d.style.height = "290px";
     };
 
-    // 7. Чистая живая Яндекс.Карта (зелёная метка без белой карточки и без рекламы)
+    // 7. Чистая живая Яндекс.Карта (открыта на мобильном + стеклянные плашки на ПК)
     window.mapOverlaysVisible = true;
     window.toggleMapOverlays = function() {
       window.mapOverlaysVisible = !window.mapOverlaysVisible;
@@ -691,7 +827,7 @@ def upgrade_template_html_in_place(tpl_html):
         '      allowfullscreen loading="lazy" title="Карта проезда Мир Мир Ильинская 45">',
         '    </iframe>',
         '    <div class="absolute top-2.5 left-2.5 right-2.5 z-10 pointer-events-none flex items-start justify-between gap-2">',
-        '      <div id="mirmir-map-top-info" class="pointer-events-auto bg-[#1B2616]/82 backdrop-blur-md border border-[#F2B880]/45 rounded-xl px-2.5 py-1.5 shadow-xl max-w-[68%] sm:max-w-[74%]">',
+        '      <div id="mirmir-map-top-info" class="pointer-events-auto bg-[#1B2616]/85 backdrop-blur-md border border-[#F2B880]/45 rounded-xl px-2.5 py-1.5 shadow-xl max-w-[68%] sm:max-w-[74%]">',
         '        <div class="flex items-center gap-1.5 flex-wrap">',
         '          <span class="px-1.5 py-0.5 rounded-full bg-[#556432]/90 text-[#FFFDF9] text-[8px] sm:text-[9px] font-extrabold uppercase tracking-wider">🗺️ На карте</span>',
         '          <span class="hidden sm:inline text-[10px] font-mono text-[#F2B880] font-bold">56.322355, 43.990383</span>',
@@ -701,14 +837,14 @@ def upgrade_template_html_in_place(tpl_html):
         '      </div>',
         '      <div class="pointer-events-auto flex items-center gap-1.5 flex-shrink-0">',
         '        <button id="mirmir-map-toggle-btn" type="button" onclick="window.toggleMapOverlays()"',
-        '          class="px-2.5 py-1.5 rounded-xl bg-[#1B2616]/82 hover:bg-[#D48238]/90 backdrop-blur-md text-[#F2B880] hover:text-white border border-[#F2B880]/45 text-[10px] font-extrabold cursor-pointer shadow-lg transition whitespace-nowrap">',
+        '          class="px-2.5 py-1.5 rounded-xl bg-[#1B2616]/85 hover:bg-[#D48238]/90 backdrop-blur-md text-[#F2B880] hover:text-white border border-[#F2B880]/45 text-[10px] font-extrabold cursor-pointer shadow-lg transition whitespace-nowrap">',
         '          👁️ Скрыть',
         '        </button>',
         '        <div class="w-9 h-9 rounded-full flex-shrink-0 shadow-lg hidden sm:block" data-dove-holder></div>',
         '      </div>',
         '    </div>',
         '  </div>',
-        '  <div id="mirmir-map-bottom-overlay" class="relative lg:absolute lg:bottom-0 lg:left-0 lg:right-0 z-10 pointer-events-auto bg-[#1B2616]/90 lg:bg-[#1B2616]/85 backdrop-blur-md border-t border-white/15 p-2.5 sm:p-3 space-y-2">',
+        '  <div id="mirmir-map-bottom-overlay" class="relative lg:absolute lg:bottom-0 lg:left-0 lg:right-0 z-10 pointer-events-auto bg-[#1B2616]/92 lg:bg-[#1B2616]/85 backdrop-blur-md border-t border-white/15 p-2.5 sm:p-3 space-y-2">',
         '    <div class="grid grid-cols-1 sm:grid-cols-3 gap-1.5 text-[10px] sm:text-[11px] leading-snug">',
         '      <div class="bg-white/5 rounded-lg px-2.5 py-1.5 border border-white/10">',
         '        <span class="text-[#F2B880] font-extrabold sm:block">🚶 Пешком: </span>',
@@ -735,13 +871,13 @@ def upgrade_template_html_in_place(tpl_html):
       ].join("");
     };
 
-    // 8. Адаптивная верхняя панель (ровная на мобильных и ПК), защита Hero и блок адреса
+    // 8. Компактная мобильная шапка, защита Hero и стеклянные нижние кнопки
     function syncMainCartBadge() {
       const origEl = document.getElementById("cart-badge") || document.getElementById("cart-count");
       const cnt = origEl ? origEl.textContent.trim() : "0";
-      const mainCnt = document.getElementById("v45-main-cart-count");
-      const floatBtn = document.getElementById("v45-floating-cart");
-      const floatCnt = document.getElementById("v45-float-cart-count");
+      const mainCnt = document.getElementById("v10-main-cart-count");
+      const floatBtn = document.getElementById("v10-floating-cart");
+      const floatCnt = document.getElementById("v10-float-cart-count");
       if (mainCnt) mainCnt.textContent = cnt;
       if (floatCnt) floatCnt.textContent = cnt;
       if (floatBtn) {
@@ -751,10 +887,10 @@ def upgrade_template_html_in_place(tpl_html):
       }
     }
 
-    function applyV50CleanLayout() {
-      if (!document.getElementById("mirmir-v50-styles")) {
+    function applyV10CleanLayout() {
+      if (!document.getElementById("mirmir-v10-styles")) {
         const st = document.createElement("style");
-        st.id = "mirmir-v50-styles";
+        st.id = "mirmir-v10-styles";
         st.textContent = `
           html, body { min-height: auto !important; height: auto !important; }
           header { display: none !important; }
@@ -768,7 +904,7 @@ def upgrade_template_html_in_place(tpl_html):
             transform: translateY(-3px) !important;
             box-shadow: 0 12px 24px rgba(0, 0, 0, 0.14) !important;
           }
-          .v45-top-right-close {
+          .v10-top-right-close {
             position: absolute !important; top: 10px !important; right: 10px !important; z-index: 95 !important;
             width: 34px !important; height: 34px !important; border-radius: 9999px !important;
             background: rgba(20, 28, 17, 0.92) !important; color: #FFFDF9 !important;
@@ -776,21 +912,21 @@ def upgrade_template_html_in_place(tpl_html):
             display: inline-flex !important; align-items: center !important; justify-content: center !important;
             font-size: 16px !important; font-weight: 900 !important; cursor: pointer !important;
           }
-          .v45-top-right-close:hover { background: #D48238 !important; color: #fff !important; }
+          .v10-top-right-close:hover { background: #D48238 !important; color: #fff !important; }
         `;
         document.head.appendChild(st);
       }
 
       const mainEl = document.querySelector("main");
-      if (mainEl && !document.getElementById("v45-main-topbar")) {
+      if (mainEl && !document.getElementById("v10-main-topbar")) {
         const hr = new Date().getHours();
         const isOpen = hr >= 12 && hr < 21;
         const statusHtml = isOpen
-          ? '<span class="px-2 py-0.5 rounded-full bg-emerald-700 text-white text-[10px] sm:text-[11px] font-extrabold whitespace-nowrap">🟢 До 21:00</span>'
-          : '<span class="px-2 py-0.5 rounded-full bg-rose-700 text-white text-[10px] sm:text-[11px] font-extrabold whitespace-nowrap">🔴 До 12:00</span>';
+          ? '<span class="px-2 py-0.5 rounded-full bg-emerald-700 text-white text-[10px] font-extrabold whitespace-nowrap">🟢 До 21:00</span>'
+          : '<span class="px-2 py-0.5 rounded-full bg-rose-700 text-white text-[10px] font-extrabold whitespace-nowrap">🔴 До 12:00</span>';
 
         const topBar = document.createElement("section");
-        topBar.id = "v45-main-topbar";
+        topBar.id = "v10-main-topbar";
         topBar.className = "bg-[#FFFDF9]/95 backdrop-blur-sm rounded-2xl sm:rounded-3xl p-2.5 sm:p-4 border border-[#556432]/25 shadow-sm space-y-2 mb-3";
         topBar.innerHTML =
           '<div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2">' +
@@ -815,21 +951,21 @@ def upgrade_template_html_in_place(tpl_html):
                 '<span>🛍️</span><span>Магазин<span class="hidden sm:inline"> кафе</span></span>' +
               '</button>' +
               '<button type="button" onclick="toggleCart()" class="col-span-3 sm:w-auto py-1.5 sm:py-2 px-2 sm:px-3.5 rounded-xl bg-[#2E3D28]/95 hover:bg-black text-[#F2B880] font-extrabold text-[11px] sm:text-sm flex items-center justify-center gap-1 cursor-pointer transition whitespace-nowrap">' +
-                '<span>🛒</span><span class="hidden sm:inline">Корзина</span><span id="v45-main-cart-count" class="px-1.5 py-0.5 rounded-full bg-[#D48238] text-white text-[10px] leading-none">0</span>' +
+                '<span>🛒</span><span class="hidden sm:inline">Корзина</span><span id="v10-main-cart-count" class="px-1.5 py-0.5 rounded-full bg-[#D48238] text-white text-[10px] leading-none">0</span>' +
               '</button>' +
             '</div>' +
           '</div>' +
-          '<div id="v45-quick-cats-strip" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-1.5 border-t border-stone-200/70"></div>';
+          '<div id="v10-quick-cats-strip" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-1.5 border-t border-stone-200/70"></div>';
         mainEl.insertBefore(topBar, mainEl.firstChild);
       }
 
-      if (!document.getElementById("v45-floating-cart")) {
+      if (!document.getElementById("v10-floating-cart")) {
         const fl = document.createElement("button");
-        fl.id = "v45-floating-cart";
+        fl.id = "v10-floating-cart";
         fl.type = "button";
         fl.setAttribute("onclick", "toggleCart()");
-        fl.className = "hidden fixed bottom-4 left-4 z-40 py-2.5 px-4 rounded-full bg-[#2E3D28] text-[#F2B880] border-2 border-[#F2B880]/60 font-extrabold text-xs items-center gap-2 shadow-2xl cursor-pointer";
-        fl.innerHTML = '<span>🛒 Корзина</span><span id="v45-float-cart-count" class="px-2 py-0.5 rounded-full bg-[#D48238] text-white">0</span>';
+        fl.className = "hidden fixed bottom-4 left-4 z-40 py-2.5 px-4 rounded-full bg-[#2E3D28]/95 backdrop-blur-md text-[#F2B880] border-2 border-[#F2B880]/60 font-extrabold text-xs items-center gap-2 shadow-2xl cursor-pointer";
+        fl.innerHTML = '<span>🛒 Корзина</span><span id="v10-float-cart-count" class="px-2 py-0.5 rounded-full bg-[#D48238] text-white">0</span>';
         document.body.appendChild(fl);
       }
 
@@ -856,10 +992,10 @@ def upgrade_template_html_in_place(tpl_html):
 
       // Перестройка нижнего блока адреса и карты (Hero полностью защищён)
       document.querySelectorAll("main section").forEach(sec => {
-        if (sec.id === "v45-main-topbar" || sec.id === "news-section-wrap") return;
+        if (sec.id === "v10-main-topbar" || sec.id === "news-section-wrap") return;
         if (sec.querySelector("#hero-left-col, #hero-interior-slide-img, #stage-3d-box")) return;
-        if (sec.textContent.includes("Нижний Новгород, ул. Ильинская, 45") && !sec.dataset.v51MapRebuilt) {
-          sec.dataset.v51MapRebuilt = "1";
+        if (sec.textContent.includes("Нижний Новгород, ул. Ильинская, 45") && !sec.dataset.v10MapRebuilt) {
+          sec.dataset.v10MapRebuilt = "1";
           const taxiUrl = "https://3.redirect.appmetrica.yandex.com/route?end-lat=56.322355&end-lon=43.990383&appmetrica_tracking_id=1178268795219780156";
           sec.className = "bg-[#23311E] text-[#FFFDF9] rounded-[28px] sm:rounded-[32px] p-4 sm:p-7 border-2 border-[#F2B880]/35 shadow-xl grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-6 items-stretch mt-4 mb-4";
           sec.innerHTML =
@@ -907,11 +1043,11 @@ def upgrade_template_html_in_place(tpl_html):
         if (!card) return;
         card.style.position = "relative";
         card.querySelectorAll("button").forEach(b => {
-          if (b.textContent.trim() === "✕" && !b.classList.contains("v45-top-right-close")) b.style.display = "none";
+          if (b.textContent.trim() === "✕" && !b.classList.contains("v10-top-right-close")) b.style.display = "none";
         });
-        if (!card.querySelector(".v45-top-right-close")) {
+        if (!card.querySelector(".v10-top-right-close")) {
           const btn = document.createElement("button");
-          btn.className = "v45-top-right-close";
+          btn.className = "v10-top-right-close";
           btn.setAttribute("onclick", cfg.fn);
           btn.innerHTML = "✕";
           card.appendChild(btn);
@@ -965,10 +1101,10 @@ def upgrade_template_html_in_place(tpl_html):
       const newsSec = document.getElementById("news-section-wrap") || grid.closest("section");
       if (newsSec) {
         const hdr = newsSec.firstElementChild;
-        if (hdr && !document.getElementById("v45-news-controls")) {
+        if (hdr && !document.getElementById("v10-news-controls")) {
           hdr.querySelectorAll("button").forEach(b => { b.style.display = "none"; });
           const ctrl = document.createElement("div");
-          ctrl.id = "v45-news-controls";
+          ctrl.id = "v10-news-controls";
           ctrl.className = "flex items-center gap-2";
           ctrl.innerHTML =
             '<button type="button" onclick="scrollToLatestNews()" class="px-3 py-1.5 rounded-full bg-[#2E3D28] hover:bg-[#D48238] text-[#F2B880] hover:text-white text-xs font-extrabold cursor-pointer transition">⏮️ К последним постам</button>' +
@@ -999,8 +1135,8 @@ def upgrade_template_html_in_place(tpl_html):
             '<div class="flex items-center justify-between text-[11px] font-extrabold text-[#D48238]"><span>📅 ' + esc(p.date || "Новость") + '</span><span>❤️ ' + esc(p.likes || 25) + '</span></div>' +
             '<h3 class="font-serif text-lg sm:text-xl font-bold text-[#1F2B1A] leading-snug line-clamp-2">' + esc(p.title || "Событие в «Мир Мир»") + '</h3>' +
             '<div class="relative rounded-2xl overflow-hidden bg-[#1D2918] h-[230px]">' +
-              '<img src="' + esc(ph) + '" onerror="this.onerror=null;this.src=\'' + fb + '\'" onclick="openSuperZoom(this.src, \'' + esc(p.title) + '\')" class="w-full h-full cursor-zoom-in">' +
-              '<button type="button" onclick="openSuperZoom(\'' + esc(ph) + '\', \'' + esc(p.title) + '\')" class="absolute bottom-2 right-2 w-8 h-8 rounded-full bg-black/75 hover:bg-[#D48238] text-white text-xs cursor-pointer">🔍</button>' +
+              '<img src="' + esc(ph) + '" onerror="this.onerror=null;this.src=\'' + fb + '\'" onclick="openSuperZoom(this.src, \'' + escJs(p.title) + '\')" class="w-full h-full cursor-zoom-in">' +
+              '<button type="button" onclick="openSuperZoom(\'' + escJs(ph) + '\', \'' + escJs(p.title) + '\')" class="absolute bottom-2 right-2 w-8 h-8 rounded-full bg-black/75 hover:bg-[#D48238] text-white text-xs cursor-pointer">🔍</button>' +
             '</div>' +
             '<p class="text-xs text-stone-700 leading-relaxed line-clamp-4 whitespace-pre-line">' + esc(p.text || "") + '</p>' +
           '</div>' +
@@ -1014,7 +1150,7 @@ def upgrade_template_html_in_place(tpl_html):
       startNewsTicker();
     };
 
-    // 10. Шестерёнка Архитектора (#hub-top-tabs / #hub-main-body) и исправленный поиск/генерация фото
+    // 10. Шестерёнка (Панель управления): редактирование блюд, загрузка фото с ПК, поиск и ИИ
     window.openUnifiedSystemHub = function(tabId) {
       try { history.pushState({ guard: "hub" }, ""); } catch (e) {}
       if (tabId) window.hubActiveTab = hubActiveTab = tabId;
@@ -1089,6 +1225,76 @@ def upgrade_template_html_in_place(tpl_html):
       window.generateDishCandidateAI(idx);
     };
 
+    window.uploadDishPhotoFromPc = function(idx, ev) {
+      const f = ev.target && ev.target.files && ev.target.files[0];
+      if (!f) return;
+      window.compressImageFileToDataUrl(f, 850, 0.84, function(dataUrl) {
+        pushDiagLog(idx, "📁", "Загрузка с ПК", "Файл сжат и готов к утверждению (" + Math.round(dataUrl.length / 1024) + " КБ)");
+        window.pendingDishCandidates[idx] = pendingDishCandidates[idx] = {
+          url: dataUrl,
+          source: "📁 Загружено с ПК (" + f.name.slice(0, 24) + ")"
+        };
+        window.renderUnifiedSystemHub();
+      });
+    };
+
+    window.uploadNewDishPhotoFromPc = function(ev) {
+      const f = ev.target && ev.target.files && ev.target.files[0];
+      if (!f) return;
+      window.compressImageFileToDataUrl(f, 850, 0.84, function(dataUrl) {
+        const inp = document.getElementById("new-dish-photo");
+        const prev = document.getElementById("new-dish-photo-preview");
+        if (inp) inp.value = dataUrl;
+        if (prev) {
+          prev.src = dataUrl;
+          prev.classList.remove("hidden");
+        }
+        if (typeof showToast === "function") showToast("📁 Фото загружено и сжато для нового блюда!");
+      });
+    };
+
+    window.toggleEditDishForm = function(idx) {
+      window.editingDishIdx = (window.editingDishIdx === idx) ? null : idx;
+      window.renderUnifiedSystemHub();
+    };
+
+    window.saveDishTextEdits = function(idx) {
+      const d = DATA.menu[idx];
+      if (!d) return;
+      const newName = (document.getElementById("ed-dish-name-" + idx)?.value || "").trim();
+      const newCat = (document.getElementById("ed-dish-cat-" + idx)?.value || d.category).trim();
+      const newPrice = parseInt(document.getElementById("ed-dish-price-" + idx)?.value || d.price, 10);
+      const newWeight = (document.getElementById("ed-dish-weight-" + idx)?.value || "").trim();
+      const newDesc = (document.getElementById("ed-dish-desc-" + idx)?.value || "").trim();
+      if (!newName) { alert("Название блюда не может быть пустым!"); return; }
+
+      const edits = window.getDishEditsMap();
+      const key = d.id || d.name;
+      edits[key] = Object.assign({}, edits[key] || {}, {
+        name: newName,
+        category: newCat,
+        price: isNaN(newPrice) ? d.price : newPrice,
+        weight: newWeight,
+        desc: newDesc,
+        updated_at: new Date().toLocaleString("ru-RU")
+      });
+      if (!window.saveDishEditsMap(edits)) return;
+
+      d.name = edits[key].name;
+      d.category = edits[key].category;
+      d.price = edits[key].price;
+      if (d.sizes && d.sizes.length) d.sizes[0].price = edits[key].price;
+      d.weight = edits[key].weight;
+      d.desc = edits[key].desc;
+
+      window.editingDishIdx = null;
+      window.renderUnifiedSystemHub();
+      window.renderDishes();
+      window.renderHeroRightColumn();
+      window.renderCategoryShowcaseAndRail();
+      if (typeof showToast === "function") showToast("✅ Блюдо «" + d.name + "» обновлено!");
+    };
+
     window.generateDishCandidateAI = async function(idx) {
       const d = DATA.menu[idx];
       if (!d) return;
@@ -1118,7 +1324,6 @@ def upgrade_template_html_in_place(tpl_html):
         } catch (e) {}
       }
 
-      // 1 & 2. Фотореалистичная генерация Flux / Turbo AI (с авто-кропом водяного знака через CSS)
       if (engine === "flux_ai" || engine === "turbo_ai") {
         const mdl = engine === "flux_ai" ? "flux" : "turbo";
         const seed = Math.floor(Math.random() * 899999) + step * 197;
@@ -1132,7 +1337,6 @@ def upgrade_template_html_in_place(tpl_html):
         return;
       }
 
-      // 4. Openverse HD с запасным коротким запросом
       if (engine === "openverse_hd") {
         try {
           const queries = [qTerm, qTerm.split(" ")[0] + " food"];
@@ -1161,7 +1365,6 @@ def upgrade_template_html_in_place(tpl_html):
         return;
       }
 
-      // 5. Исправленный поиск в Wikimedia Commons (gsrnamespace=6, без ломающего filetype:bitmap)
       if (engine === "wikimedia") {
         try {
           pushDiagLog(idx, "📡", "Wikimedia", "Поиск файлов: «" + qTerm + "»...");
@@ -1177,13 +1380,13 @@ def upgrade_template_html_in_place(tpl_html):
               .filter(u => u && /\.(jpe?g|png|webp)$/i.test(u) && !bad.test(u));
             if (imgs.length) {
               const pick = imgs[(step - 1) % imgs.length];
-              pushDiagLog(idx, "✅", "Wikimedia", "Найдено реальное фото #" + step + " из " + imgs.length + " («" + qTerm + "»)");
+              pushDiagLog(idx, "✅", "Wikimedia", "Найдено фото #" + step + " из " + imgs.length + " («" + qTerm + "»)");
               window.pendingDishCandidates[idx] = pendingDishCandidates[idx] = { url: pick, source: "🥗 Wikimedia (" + qTerm + ")" };
               window.renderUnifiedSystemHub();
               return;
             }
           }
-          pushDiagLog(idx, "⚠️", "Wikimedia", "По «" + qTerm + "» подходящих веган-фото не найдено.");
+          pushDiagLog(idx, "⚠️", "Wikimedia", "По «" + qTerm + "» веган-фото не найдены.");
         } catch (e) {
           pushDiagLog(idx, "❌", "Wikimedia", "Ошибка сети: " + e.message);
         }
@@ -1191,7 +1394,6 @@ def upgrade_template_html_in_place(tpl_html):
         return;
       }
 
-      // 6. Чистый архив фото блюд из ВК
       if (engine === "vk_food_archive") {
         const pool = (DATA.vk_food_photos && DATA.vk_food_photos.length) ? DATA.vk_food_photos : ["img/vk_5128_1.jpg"];
         const pick = pool[(step - 1) % pool.length];
@@ -1201,7 +1403,6 @@ def upgrade_template_html_in_place(tpl_html):
         return;
       }
 
-      // 3. GastroBank HD строго по своей кулинарной категории
       const bk = detectDishBankKey(d);
       const bank = CURATED_VEGAN_HD_BANK[bk] || CURATED_VEGAN_HD_BANK.main;
       const pick = bank[(step - 1) % bank.length];
@@ -1217,29 +1418,57 @@ def upgrade_template_html_in_place(tpl_html):
       window.renderUnifiedSystemHub();
     };
 
-    window.selectReadyPhotoV50 = function(dishIdx, photoPath) {
+    window.selectReadyPhotoV10 = function(dishIdx, photoPath) {
+      if (dishIdx === -1) {
+        const inp = document.getElementById("new-dish-photo");
+        const prev = document.getElementById("new-dish-photo-preview");
+        if (inp) inp.value = photoPath;
+        if (prev) { prev.src = photoPath; prev.classList.remove("hidden"); }
+        closeReadyGalleryPopup();
+        return;
+      }
       const d = DATA.menu[dishIdx];
       if (!d) return;
+      const edits = window.getDishEditsMap();
+      const key = d.id || d.name;
+      edits[key] = Object.assign({}, edits[key] || {}, { photo: photoPath, updated_at: new Date().toLocaleString("ru-RU") });
+      if (!window.saveDishEditsMap(edits)) return;
+
       d.photo = photoPath;
       d.photo_type = "real";
       d.is_manual_override = true;
-      const ov = getManualDishOverrides();
-      ov[d.name] = { photo: photoPath, updated_at: new Date().toLocaleString("ru-RU") };
-      saveManualDishOverrides(ov);
+      try {
+        if (typeof getManualDishOverrides === "function" && typeof saveManualDishOverrides === "function") {
+          const ov = getManualDishOverrides();
+          ov[d.name] = { photo: photoPath, updated_at: new Date().toLocaleString("ru-RU") };
+          saveManualDishOverrides(ov);
+        }
+      } catch (e) {}
+
       delete window.pendingDishCandidates[dishIdx];
       closeReadyGalleryPopup();
       window.renderUnifiedSystemHub();
       window.renderDishes();
       window.renderHeroRightColumn();
+      window.renderCategoryShowcaseAndRail();
+      if (typeof showToast === "function") showToast("✅ Фото для «" + d.name + "» утверждено!");
     };
 
     window.approveDishCandidate = function(idx) {
       const c = window.pendingDishCandidates[idx];
-      if (c && c.url) window.selectReadyPhotoV50(idx, c.url);
+      if (c && c.url) window.selectReadyPhotoV10(idx, c.url);
+    };
+
+    window.closeReadyGalleryPopup = function() {
+      const modal = document.getElementById("ready-gallery-popup");
+      if (modal) {
+        modal.classList.add("hidden");
+        modal.classList.remove("flex");
+      }
     };
 
     window.openReadyGalleryPopup = function(dishIdx) {
-      const d = DATA.menu[dishIdx];
+      const d = dishIdx === -1 ? { name: "Новое блюдо" } : DATA.menu[dishIdx];
       const modal = document.getElementById("ready-gallery-popup");
       if (!modal || !d) return;
       const pool = (DATA.ready_photos || []).filter(p => !p.includes("ai_v") && !p.includes("ingr_") && !p.includes("5047_") && !p.includes("yorg_"));
@@ -1248,17 +1477,17 @@ def upgrade_template_html_in_place(tpl_html):
         card.innerHTML =
           '<div class="bg-[#2E3D28] text-[#FFFDF9] px-5 py-3 flex items-center justify-between relative">' +
             '<h3 class="font-serif text-lg font-bold">📸 Выберите фото для: <span class="text-[#F2B880]">' + esc(d.name) + '</span> (' + pool.length + ' шт.)</h3>' +
-            '<button type="button" onclick="closeReadyGalleryPopup()" class="v45-top-right-close">✕</button>' +
+            '<button type="button" onclick="closeReadyGalleryPopup()" class="v10-top-right-close">✕</button>' +
           '</div>' +
           '<div class="p-4 overflow-y-auto max-h-[75vh] bg-[#FAF5EC] grid grid-cols-2 sm:grid-cols-4 gap-3">' +
             pool.map(ph =>
               '<div class="bg-white rounded-2xl p-2 border border-stone-200 flex flex-col justify-between gap-1.5">' +
                 '<div class="relative h-32 rounded-xl overflow-hidden bg-stone-100">' +
-                  '<img src="' + esc(ph) + '" loading="lazy" onclick="openSuperZoom(this.src, \'' + esc(d.name) + '\')" class="w-full h-full object-cover cursor-zoom-in">' +
-                  '<button type="button" onclick="openSuperZoom(\'' + esc(ph) + '\', \'' + esc(d.name) + '\')" class="absolute bottom-1 right-1 w-6 h-6 rounded-full bg-black/75 text-white text-[10px] cursor-pointer">🔍</button>' +
+                  '<img src="' + esc(ph) + '" loading="lazy" onclick="openSuperZoom(this.src, \'' + escJs(d.name) + '\')" class="w-full h-full object-cover cursor-zoom-in">' +
+                  '<button type="button" onclick="openSuperZoom(\'' + escJs(ph) + '\', \'' + escJs(d.name) + '\')" class="absolute bottom-1 right-1 w-6 h-6 rounded-full bg-black/75 text-white text-[10px] cursor-pointer">🔍</button>' +
                 '</div>' +
                 '<div class="text-[10px] font-mono text-stone-500 truncate">' + esc(ph) + '</div>' +
-                '<button type="button" onclick="selectReadyPhotoV50(' + dishIdx + ', \'' + esc(ph) + '\')" class="w-full py-1.5 rounded-xl bg-emerald-700 hover:bg-[#D48238] text-white text-xs font-extrabold cursor-pointer">✅ Утвердить</button>' +
+                '<button type="button" onclick="selectReadyPhotoV10(' + dishIdx + ', \'' + escJs(ph) + '\')" class="w-full py-1.5 rounded-xl bg-emerald-700 hover:bg-[#D48238] text-white text-xs font-extrabold cursor-pointer">✅ Утвердить</button>' +
               '</div>'
             ).join("") +
           '</div>';
@@ -1267,11 +1496,11 @@ def upgrade_template_html_in_place(tpl_html):
       modal.classList.add("flex");
     };
 
-    // 11. Умное слияние задач (серверные обновления + пользовательские правки из localStorage/ntfy)
+    // 11. Синхронизация задач (сервер + localStorage + ntfy)
     function getMasterTasksList() {
       const srv = (DATA.tz_synced && Array.isArray(DATA.tz_synced.tasks)) ? DATA.tz_synced.tasks : [];
       let loc = [];
-      try { loc = JSON.parse(localStorage.getItem("mirmir_tasks_v50") || "[]"); } catch (e) { loc = []; }
+      try { loc = JSON.parse(localStorage.getItem("mirmir_tasks_v10") || "[]"); } catch (e) { loc = []; }
       if (!Array.isArray(loc) || !loc.length) return srv.map(x => Object.assign({}, x));
 
       const locById = {};
@@ -1300,7 +1529,7 @@ def upgrade_template_html_in_place(tpl_html):
 
     function saveMasterTasksList(arr) {
       try {
-        localStorage.setItem("mirmir_tasks_v50", JSON.stringify(arr));
+        localStorage.setItem("mirmir_tasks_v10", JSON.stringify(arr));
         fetch(NTFY_SYNC_URL, {
           method: "POST",
           body: JSON.stringify({ type: "tz_tasks_sync", tasks: arr, ts: Date.now() })
@@ -1308,7 +1537,7 @@ def upgrade_template_html_in_place(tpl_html):
       } catch (e) {}
     }
 
-    window.toggleTaskDoneV50 = function(i) {
+    window.toggleTaskDoneV10 = function(i) {
       const l = getMasterTasksList();
       if (!l[i]) return;
       l[i].done = !l[i].done;
@@ -1319,7 +1548,7 @@ def upgrade_template_html_in_place(tpl_html):
       window.renderUnifiedSystemHub();
     };
 
-    window.updateTaskCommentV50 = function(i, val) {
+    window.updateTaskCommentV10 = function(i, val) {
       const l = getMasterTasksList();
       if (!l[i]) return;
       l[i].comment = val;
@@ -1328,7 +1557,7 @@ def upgrade_template_html_in_place(tpl_html):
       saveMasterTasksList(l);
     };
 
-    window.addNewTaskV50 = function() {
+    window.addNewTaskV10 = function() {
       const t = (document.getElementById("new-tz-task-inp")?.value || "").trim();
       if (!t) return;
       const c = (document.getElementById("new-tz-comment-inp")?.value || "В работе").trim();
@@ -1363,11 +1592,19 @@ def upgrade_template_html_in_place(tpl_html):
       };
       const list = loadCustomAddedDishes().filter(x => x.name !== name);
       list.unshift(obj);
-      try { localStorage.setItem("mirmir_custom_dishes_v1", JSON.stringify(list)); } catch (e) {}
+      try {
+        localStorage.setItem("mirmir_custom_dishes_v1", JSON.stringify(list));
+      } catch (e) {
+        alert("Память браузера переполнена — выберите фото из галереи или ссылку.");
+        return;
+      }
       DATA.menu.unshift(obj);
+      window.dishAddPanelOpen = false;
       window.renderUnifiedSystemHub();
       window.renderDishes();
       window.renderCategoryShowcaseAndRail();
+      window.renderHeroRightColumn();
+      if (typeof showToast === "function") showToast("✅ Новое блюдо «" + name + "» добавлено в меню!");
     };
 
     window.getSavedIdeasNotes = function() {
@@ -1386,7 +1623,7 @@ def upgrade_template_html_in_place(tpl_html):
 
     window.renderUnifiedSystemHub = function() {
       syncMenuWithCustomAndDeleted();
-      applyManualOverridesToMenuData();
+      if (typeof applyManualOverridesToMenuData === "function") applyManualOverridesToMenuData();
       const tabsBox = document.getElementById("hub-top-tabs") || document.getElementById("unified-hub-tabs");
       const body = document.getElementById("hub-main-body") || document.getElementById("unified-hub-body");
       if (!tabsBox || !body) return;
@@ -1439,38 +1676,50 @@ def upgrade_template_html_in_place(tpl_html):
             (window.dishAddPanelOpen ? (
               '<div class="bg-[#2E3D28] text-white rounded-2xl p-3 space-y-2">' +
                 '<div class="grid grid-cols-1 sm:grid-cols-4 gap-2 text-stone-900">' +
-                  '<input id="new-dish-name" placeholder="Название блюда" class="px-2.5 py-1.5 rounded-lg bg-white text-xs font-bold">' +
+                  '<input id="new-dish-name" placeholder="Название блюда *" class="px-2.5 py-1.5 rounded-lg bg-white text-xs font-bold">' +
                   '<select id="new-dish-cat" class="px-2.5 py-1.5 rounded-lg bg-white text-xs font-bold">' + cats.filter(c => c !== "Все").map(c => '<option>' + esc(c) + '</option>').join("") + '</select>' +
                   '<div class="grid grid-cols-2 gap-1"><input id="new-dish-price" type="number" placeholder="450" class="px-2.5 py-1.5 rounded-lg bg-white text-xs font-bold"><input id="new-dish-weight" placeholder="260 г" class="px-2.5 py-1.5 rounded-lg bg-white text-xs font-bold"></div>' +
-                  '<input id="new-dish-photo" placeholder="img/vk_5128_1.jpg" class="px-2.5 py-1.5 rounded-lg bg-white text-xs">' +
+                  '<div class="flex items-center gap-1">' +
+                    '<input id="new-dish-photo" placeholder="img/... или URL" class="flex-1 min-w-0 px-2 py-1.5 rounded-lg bg-white text-xs">' +
+                    '<label class="px-2 py-1.5 rounded-lg bg-[#D48238] text-white text-[10px] font-extrabold cursor-pointer whitespace-nowrap" title="Загрузить фото с ПК">📁 ПК<input type="file" accept="image/*" class="hidden" onchange="uploadNewDishPhotoFromPc(event)"></label>' +
+                    '<button type="button" onclick="openReadyGalleryPopup(-1)" class="px-2 py-1.5 rounded-lg bg-white/15 text-[#F2B880] text-[10px] font-extrabold cursor-pointer whitespace-nowrap" title="Выбрать из базы">📸</button>' +
+                  '</div>' +
                 '</div>' +
-                '<div class="flex gap-2"><input id="new-dish-desc" placeholder="Состав..." class="flex-1 px-2.5 py-1.5 rounded-lg bg-white text-stone-900 text-xs"><button type="button" onclick="addNewCustomDishFromHub()" class="px-4 py-1.5 rounded-lg bg-[#D48238] text-white font-extrabold text-xs cursor-pointer">✅ Сохранить</button></div>' +
+                '<div class="flex items-center gap-2">' +
+                  '<img id="new-dish-photo-preview" src="" class="hidden w-10 h-10 rounded-lg object-cover border border-[#F2B880] flex-shrink-0">' +
+                  '<input id="new-dish-desc" placeholder="Состав и описание блюда..." class="flex-1 px-2.5 py-1.5 rounded-lg bg-white text-stone-900 text-xs">' +
+                  '<button type="button" onclick="addNewCustomDishFromHub()" class="px-4 py-1.5 rounded-lg bg-[#D48238] hover:opacity-95 text-white font-extrabold text-xs cursor-pointer whitespace-nowrap">✅ Сохранить блюдо</button>' +
+                '</div>' +
               '</div>'
             ) : '') +
             '<div class="flex gap-1.5 overflow-x-auto no-scrollbar">' +
-              cats.map(c => '<button type="button" onclick="setHubCategory(\'' + esc(c) + '\')" class="px-2.5 py-1 rounded-full text-[11px] font-extrabold whitespace-nowrap cursor-pointer ' + (curCat === c ? 'bg-[#2E3D28] text-[#F2B880]' : 'bg-stone-100 text-stone-700') + '">' + esc(c) + '</button>').join("") +
+              cats.map(c => '<button type="button" onclick="setHubCategory(\'' + escJs(c) + '\')" class="px-2.5 py-1 rounded-full text-[11px] font-extrabold whitespace-nowrap cursor-pointer ' + (curCat === c ? 'bg-[#2E3D28] text-[#F2B880]' : 'bg-stone-100 text-stone-700') + '">' + esc(c) + '</button>').join("") +
             '</div>' +
           '</div>' +
           '<div class="space-y-2.5">' + filtered.map(d => {
             const idx = DATA.menu.indexOf(d);
             const isOff = window.isDishDisabled(d.name);
+            const isEd = window.editingDishIdx === idx;
             const curEng = window.selectedAiEnginePerDish[idx] || "wikimedia";
             const cand = window.pendingDishCandidates[idx];
             const pVal = window.customPromptsPerDish[idx] !== undefined ? window.customPromptsPerDish[idx] : (d.name || "");
             const diag = window.dishDiagLogs[idx] || [];
+            const curPrice = d.sizes ? d.sizes[0].price : d.price;
             return '<div class="bg-white rounded-2xl p-3.5 border border-stone-200 space-y-2.5 ' + (isOff ? 'opacity-50' : '') + '">' +
               '<div class="grid grid-cols-1 lg:grid-cols-12 gap-3 items-start">' +
                 '<div class="lg:col-span-4 flex items-center gap-3">' +
                   '<div class="relative w-20 h-20 rounded-2xl overflow-hidden flex-shrink-0 border bg-stone-100">' +
-                    '<img src="' + esc(d.photo) + '" onclick="openSuperZoom(this.src, \'' + esc(d.name) + '\')" class="w-full h-full object-cover cursor-zoom-in">' +
+                    '<img src="' + esc(d.photo) + '" onclick="openSuperZoom(this.src, \'' + escJs(d.name) + '\')" class="w-full h-full object-cover cursor-zoom-in">' +
                   '</div>' +
                   '<div class="min-w-0 flex-1 space-y-1">' +
                     '<span class="text-[9px] font-extrabold uppercase px-2 py-0.5 rounded bg-amber-100 text-[#2E3D28]">' + esc(d.category) + '</span>' +
-                    '<h4 class="font-serif font-bold text-base text-[#2E3D28] leading-tight">' + esc(d.name) + ' <span class="text-[#D48238] text-xs font-sans">(' + (d.sizes ? d.sizes[0].price : d.price) + ' ₽)</span></h4>' +
+                    '<h4 class="font-serif font-bold text-base text-[#2E3D28] leading-tight">' + esc(d.name) + ' <span class="text-[#D48238] text-xs font-sans">(' + curPrice + ' ₽)</span></h4>' +
                     '<div class="flex flex-wrap gap-1">' +
-                      '<button type="button" onclick="openReadyGalleryPopup(' + idx + ')" class="px-2 py-1 rounded-lg bg-[#2E3D28] text-[#F2B880] text-[10px] font-extrabold cursor-pointer">📸 Из готовых</button>' +
+                      '<button type="button" onclick="openReadyGalleryPopup(' + idx + ')" class="px-2 py-1 rounded-lg bg-[#2E3D28] text-[#F2B880] text-[10px] font-extrabold cursor-pointer">📸 Готовые</button>' +
+                      '<label class="px-2 py-1 rounded-lg bg-[#D48238] hover:opacity-90 text-white text-[10px] font-extrabold cursor-pointer">📁 С ПК<input type="file" accept="image/*" class="hidden" onchange="uploadDishPhotoFromPc(' + idx + ', event)"></label>' +
+                      '<button type="button" onclick="toggleEditDishForm(' + idx + ')" class="px-2 py-1 rounded-lg bg-[#556432] text-white text-[10px] font-extrabold cursor-pointer">✏️ Ред.</button>' +
                       '<button type="button" onclick="toggleDishDisabled(' + idx + ')" class="px-2 py-1 rounded-lg ' + (isOff ? 'bg-emerald-700' : 'bg-amber-500') + ' text-white text-[10px] font-extrabold cursor-pointer">' + (isOff ? '👁️ Вкл' : '⏸️ Откл') + '</button>' +
-                      '<button type="button" onclick="deleteDishTripleConfirm(' + idx + ')" class="px-2 py-1 rounded-lg bg-rose-700 text-white text-[10px] font-extrabold cursor-pointer">🗑️ Удалить</button>' +
+                      '<button type="button" onclick="deleteDishTripleConfirm(' + idx + ')" class="px-2 py-1 rounded-lg bg-rose-700 text-white text-[10px] font-extrabold cursor-pointer">🗑️</button>' +
                     '</div>' +
                   '</div>' +
                 '</div>' +
@@ -1491,11 +1740,31 @@ def upgrade_template_html_in_place(tpl_html):
                   (diag.length ? '<div class="bg-[#1A2416] text-emerald-300 rounded-xl px-2.5 py-1 font-mono text-[10px]">' + diag.map(l => '<div class="truncate">' + esc(l) + '</div>').join("") + '</div>' : '') +
                 '</div>' +
               '</div>' +
+              (isEd ? (
+                '<div class="bg-[#F6EFE6] rounded-2xl p-3 border-2 border-[#556432]/50 space-y-2 text-xs">' +
+                  '<div class="font-extrabold text-[#2E3D28]">✏️ Редактирование карточки блюда:</div>' +
+                  '<div class="grid grid-cols-1 sm:grid-cols-4 gap-2">' +
+                    '<input id="ed-dish-name-' + idx + '" value="' + esc(d.name) + '" placeholder="Название" class="sm:col-span-2 px-2.5 py-1.5 rounded-lg bg-white border border-stone-300 font-bold">' +
+                    '<select id="ed-dish-cat-' + idx + '" class="px-2.5 py-1.5 rounded-lg bg-white border border-stone-300 font-bold">' +
+                      cats.filter(c => c !== "Все").map(c => '<option ' + (c === d.category ? 'selected' : '') + '>' + esc(c) + '</option>').join("") +
+                    '</select>' +
+                    '<div class="grid grid-cols-2 gap-1">' +
+                      '<input id="ed-dish-price-' + idx + '" type="number" value="' + curPrice + '" placeholder="Цена ₽" class="px-2 py-1.5 rounded-lg bg-white border border-stone-300 font-bold">' +
+                      '<input id="ed-dish-weight-' + idx + '" value="' + esc(d.weight || "") + '" placeholder="Вес" class="px-2 py-1.5 rounded-lg bg-white border border-stone-300">' +
+                    '</div>' +
+                  '</div>' +
+                  '<div class="flex flex-wrap gap-2">' +
+                    '<input id="ed-dish-desc-' + idx + '" value="' + esc(d.desc || "") + '" placeholder="Состав и описание" class="flex-1 min-w-[200px] px-2.5 py-1.5 rounded-lg bg-white border border-stone-300">' +
+                    '<button type="button" onclick="saveDishTextEdits(' + idx + ')" class="px-4 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white font-extrabold cursor-pointer">💾 Сохранить</button>' +
+                    '<button type="button" onclick="toggleEditDishForm(' + idx + ')" class="px-3 py-1.5 rounded-lg bg-stone-300 text-stone-800 font-bold cursor-pointer">Отмена</button>' +
+                  '</div>' +
+                '</div>'
+              ) : '') +
               (cand ? (
                 '<div class="bg-[#23311E] text-white rounded-2xl p-3 border-2 border-[#D48238] flex flex-col sm:flex-row items-center justify-between gap-3">' +
                   '<div class="flex items-center gap-3">' +
                     '<div class="w-24 h-24 rounded-xl overflow-hidden border-2 border-[#F2B880] bg-stone-800 flex-shrink-0">' +
-                      '<img src="' + esc(cand.url) + '" onclick="openSuperZoom(this.src, \'' + esc(d.name) + '\')" class="w-full h-full object-cover cursor-zoom-in">' +
+                      '<img src="' + esc(cand.url) + '" onclick="openSuperZoom(this.src, \'' + escJs(d.name) + '\')" class="w-full h-full object-cover cursor-zoom-in">' +
                     '</div>' +
                     '<div><span class="px-2 py-0.5 rounded-full bg-[#D48238] text-[10px] font-extrabold">' + esc(cand.source) + '</span><h5 class="font-serif text-base font-bold text-[#F2B880] mt-1">👁️ Предпросмотр для «' + esc(d.name) + '»</h5></div>' +
                   '</div>' +
@@ -1517,12 +1786,12 @@ def upgrade_template_html_in_place(tpl_html):
             '<div class="bg-white rounded-2xl p-3 border grid grid-cols-1 sm:grid-cols-12 gap-2">' +
               '<input id="new-tz-task-inp" placeholder="➕ Новая задача..." class="sm:col-span-5 px-3 py-2 rounded-xl border text-xs font-bold">' +
               '<input id="new-tz-comment-inp" placeholder="💬 Комментарий..." class="sm:col-span-5 px-3 py-2 rounded-xl border text-xs">' +
-              '<button type="button" onclick="addNewTaskV50()" class="sm:col-span-2 py-2 rounded-xl bg-[#D48238] text-white font-extrabold text-xs cursor-pointer">+ Добавить</button>' +
+              '<button type="button" onclick="addNewTaskV10()" class="sm:col-span-2 py-2 rounded-xl bg-[#D48238] text-white font-extrabold text-xs cursor-pointer">+ Добавить</button>' +
             '</div>' +
             '<div class="bg-white rounded-2xl border overflow-x-auto"><table class="w-full text-left border-collapse min-w-[780px]">' +
               '<thead class="bg-[#2E3D28] text-[#F2B880] text-[10px] uppercase"><tr><th class="p-3 w-32">Дата</th><th class="p-3">Задача</th><th class="p-3 w-28 text-center">Статус</th><th class="p-3 w-[40%]">Комментарий</th></tr></thead>' +
               '<tbody class="divide-y text-xs">' + tasks.map((t, i) =>
-                '<tr><td class="p-3 font-mono text-[10px]">' + esc(t.date || "") + '</td><td class="p-3 font-bold">' + esc(t.title) + '</td><td class="p-3 text-center"><button type="button" onclick="toggleTaskDoneV50(' + i + ')" class="px-2.5 py-1 rounded-xl font-extrabold text-[11px] text-white cursor-pointer ' + (t.done ? 'bg-emerald-700' : 'bg-rose-600') + '">' + (t.done ? '✅ Сделано' : '❌ Нет') + '</button></td><td class="p-3"><input value="' + esc(t.comment || "") + '" oninput="updateTaskCommentV50(' + i + ',this.value)" class="w-full px-2.5 py-1.5 rounded-lg border text-xs"></td></tr>'
+                '<tr><td class="p-3 font-mono text-[10px]">' + esc(t.date || "") + '</td><td class="p-3 font-bold">' + esc(t.title) + '</td><td class="p-3 text-center"><button type="button" onclick="toggleTaskDoneV10(' + i + ')" class="px-2.5 py-1 rounded-xl font-extrabold text-[11px] text-white cursor-pointer ' + (t.done ? 'bg-emerald-700' : 'bg-rose-600') + '">' + (t.done ? '✅ Сделано' : '❌ Нет') + '</button></td><td class="p-3"><input value="' + esc(t.comment || "") + '" oninput="updateTaskCommentV10(' + i + ',this.value)" class="w-full px-2.5 py-1.5 rounded-lg border text-xs"></td></tr>'
               ).join("") + '</tbody></table></div>' +
           '</div>';
         return;
@@ -1554,7 +1823,7 @@ def upgrade_template_html_in_place(tpl_html):
             '</div>' +
           '</div>' +
           '<div class="bg-[#2E3D28] text-white rounded-2xl p-4 flex flex-col justify-between gap-3">' +
-            '<div><span class="text-[10px] font-extrabold uppercase text-[#F2B880]">ДНК ПЛАТФОРМЫ</span><h4 class="font-serif text-xl font-bold mt-0.5">🧬 Мастер-Промпт архитектуры</h4></div>' +
+            '<div><span class="text-[10px] font-extrabold uppercase text-[#F2B880]">ДНК ПЛАТФОРМЫ • v1.0</span><h4 class="font-serif text-xl font-bold mt-0.5">🧬 Мастер-Промпт архитектуры</h4></div>' +
             '<div class="flex gap-2"><button type="button" onclick="openMasterPromptModal()" class="px-4 py-2 rounded-xl bg-[#D48238] text-white text-xs font-extrabold cursor-pointer">📖 Открыть Промпт</button><button type="button" onclick="downloadMasterPromptFile()" class="px-4 py-2 rounded-xl bg-white/15 text-white text-xs font-extrabold cursor-pointer">💾 Скачать .TXT</button></div>' +
           '</div>' +
         '</div>';
@@ -1563,14 +1832,14 @@ def upgrade_template_html_in_place(tpl_html):
     // 12. Отрисовка Электронного меню
     window.renderDishes = function() {
       syncMenuWithCustomAndDeleted();
-      applyManualOverridesToMenuData();
+      if (typeof applyManualOverridesToMenuData === "function") applyManualOverridesToMenuData();
       const tabsBox = document.getElementById("menu-cat-tabs");
       const grid = document.getElementById("menu-dishes-grid");
       if (!grid) return;
       const cats = ["Все", ...Array.from(new Set(DATA.menu.map(d => d.category)))];
       if (tabsBox) {
         tabsBox.innerHTML = '<button type="button" onclick="closeMenu();openBowlBuilder()" class="px-3.5 py-1.5 rounded-full text-xs font-extrabold bg-[#D48238] text-white cursor-pointer">🥗 Собрать свой Боул</button>' +
-          cats.map(c => '<button type="button" onclick="currentMenuCategory=\'' + esc(c) + '\';renderDishes()" class="px-3.5 py-1.5 rounded-full text-xs font-extrabold cursor-pointer ' + (currentMenuCategory === c ? 'bg-[#2E3D28] text-[#F2B880]' : 'bg-white text-[#2E3D28] border border-stone-300') + '">' + esc(c) + '</button>').join("");
+          cats.map(c => '<button type="button" onclick="currentMenuCategory=\'' + escJs(c) + '\';renderDishes()" class="px-3.5 py-1.5 rounded-full text-xs font-extrabold cursor-pointer ' + (currentMenuCategory === c ? 'bg-[#2E3D28] text-[#F2B880]' : 'bg-white text-[#2E3D28] border border-stone-300') + '">' + esc(c) + '</button>').join("");
       }
       const q = (document.getElementById("menu-search-inp")?.value || "").toLowerCase();
       const filtered = DATA.menu.filter(d => (currentMenuCategory === "Все" || d.category === currentMenuCategory) && (!q || d.name.toLowerCase().includes(q) || (d.desc || "").toLowerCase().includes(q)));
@@ -1587,9 +1856,9 @@ def upgrade_template_html_in_place(tpl_html):
         return '<div class="zoom-card bg-white rounded-3xl p-3.5 border border-stone-200 shadow-sm flex flex-col justify-between gap-2 ' + (isOff ? 'opacity-40 grayscale-[35%]' : '') + '">' +
           '<div>' +
             '<div class="relative h-44 rounded-2xl overflow-hidden mb-2.5 bg-[#1D2918]">' +
-              '<img src="' + esc(d.photo) + '" onclick="openSuperZoom(this.src, \'' + esc(d.name) + '\')" class="w-full h-full cursor-zoom-in">' +
+              '<img src="' + esc(d.photo) + '" onclick="openSuperZoom(this.src, \'' + escJs(d.name) + '\')" class="w-full h-full cursor-zoom-in">' +
               '<span class="absolute bottom-2 left-2 px-2 py-0.5 rounded-md bg-black/75 text-white text-[9px] font-bold">🍽️ Подача блюд может отличаться</span>' +
-              '<button type="button" onclick="openSuperZoom(\'' + esc(d.photo) + '\', \'' + esc(d.name) + '\')" class="absolute bottom-2 right-2 w-7 h-7 rounded-full bg-black/80 hover:bg-[#D48238] text-white text-xs cursor-pointer">🔍</button>' +
+              '<button type="button" onclick="openSuperZoom(\'' + escJs(d.photo) + '\', \'' + escJs(d.name) + '\')" class="absolute bottom-2 right-2 w-7 h-7 rounded-full bg-black/80 hover:bg-[#D48238] text-white text-xs cursor-pointer">🔍</button>' +
             '</div>' +
             '<span class="text-[10px] font-extrabold uppercase text-[#556432]">' + esc(d.category) + '</span>' +
             '<h4 class="font-serif text-xl font-bold text-[#2E3D28] leading-snug">' + esc(d.name) + '</h4>' +
@@ -1616,13 +1885,13 @@ def upgrade_template_html_in_place(tpl_html):
 
     window.addEventListener("DOMContentLoaded", () => {
       syncMenuWithCustomAndDeleted();
-      applyV50CleanLayout();
-      applyManualOverridesToMenuData();
-      rollRandomGastroPulse();
+      applyV10CleanLayout();
+      if (typeof applyManualOverridesToMenuData === "function") applyManualOverridesToMenuData();
+      if (typeof rollRandomGastroPulse === "function") rollRandomGastroPulse();
       window.renderInteriorSlideState();
-      setInterval(() => { stepInteriorSlide(1); window.renderInteriorSlideState(); }, 4200);
+      setInterval(() => { if (typeof stepInteriorSlide === "function") stepInteriorSlide(1); window.renderInteriorSlideState(); }, 4200);
       window.renderHeroRightColumn();
-      setInterval(() => step3DCarousel(1), 4500);
+      setInterval(() => { if (typeof step3DCarousel === "function") step3DCarousel(1); }, 4500);
       setInterval(() => window.stepRightSpecialsPair(1), 5200);
       window.renderNewsPosts();
       window.renderCategoryShowcaseAndRail();
@@ -1630,11 +1899,11 @@ def upgrade_template_html_in_place(tpl_html):
       setInterval(syncMainCartBadge, 400);
     });
   </script>
-  <script src="live_constructor.js?v=5.0"></script>
+  <script src="live_constructor.js?v=1.0"></script>
 </body>
 </html>
 """
-    return tpl_html + v50_js
+    return tpl_html + v10_js
 
 
 def build_clean_master_prompt_text():
@@ -1646,7 +1915,7 @@ def build_clean_master_prompt_text():
                 return txt
         except Exception:
             pass
-    return "ПОЛНОЕ ТЕХНИЧЕСКОЕ ЗАДАНИЕ (МАСТЕР-ПРОМПТ) ВЕГАН-КАФЕ «МИР МИР» (v5.1)"
+    return "ТЕХНИЧЕСКОЕ ЗАДАНИЕ (МАСТЕР-ПРОМПТ) ПЛАТФОРМЫ ВЕГАН-КАФЕ «МИР МИР» (Релиз v1.0)"
 
 
 def sync_files_to_root_repo():
@@ -1679,7 +1948,8 @@ def sync_files_to_root_repo():
 
 
 def main():
-    write_file_log("=== ЗАПУСК СБОРКИ APP.PY (v5.1) ===")
+    migrate_legacy_logs_to_clean_v1()
+    write_file_log("=== ЗАПУСК СБОРКИ APP.PY (Релиз v1.0) ===")
     prepare_and_clean_assets()
 
     if os.path.exists(os.path.join(BASE_DIR, "live_constructor.py")):
@@ -1727,7 +1997,7 @@ def main():
 
     now_stamp = datetime.now().strftime("%d.%m.%Y %H:%M:%S")
     data_payload = {
-        "version": f"Релиз v5.1 • Сборка #{build_num} ({now_stamp})",
+        "version": f"Релиз v1.0 • Сборка #{build_num} ({now_stamp})",
         "menu": clean_menu,
         "shop": menu_data.CAFE_SHOP_ITEMS,
         "posts": fetch_vk_wall_posts(),
@@ -1746,7 +2016,7 @@ def main():
     open("index.html", "w", encoding="utf-8").write(final_html)
 
     sync_files_to_root_repo()
-    write_file_log(f"[OK] Сборка #{build_num} завершена: {len(clean_menu)} блюд, {len(ready_photos)} фото, {len(data_payload['posts'])} постов ВК.")
+    write_file_log(f"[OK] Сборка v1.0 #{build_num} завершена: {len(clean_menu)} блюд, {len(ready_photos)} фото, {len(data_payload['posts'])} постов ВК.")
 
     if os.environ.get("GITHUB_ACTIONS") != "true" and "--auto" not in sys.argv:
         try:
@@ -1775,9 +2045,9 @@ def push_to_github():
         "build_history.json", "MASTER_PROMPT_MIRMIR.txt", "cache_posts.json"
     ], cwd=target, check=False)
     subprocess.run(["git", "add", "img/"], cwd=target, check=False)
-    subprocess.run(["git", "commit", "-m", f"Deploy MirMir v5.1 ({datetime.now().strftime('%d.%m.%Y %H:%M:%S')})"], cwd=target, check=False)
+    subprocess.run(["git", "commit", "-m", f"Release MirMir v1.0 ({datetime.now().strftime('%d.%m.%Y %H:%M:%S')})"], cwd=target, check=False)
     subprocess.run(["git", "push", "-u", "origin", "main", "--force"], cwd=target, check=False)
-    write_file_log("[OK] Деплой в GitHub Pages (ветка main) выполнен.")
+    write_file_log("[OK] Деплой v1.0 в GitHub Pages (ветка main) выполнен.")
 
 
 if __name__ == "__main__":
@@ -1786,7 +2056,7 @@ if __name__ == "__main__":
         sys.exit(0)
     try:
         print("=" * 64)
-        print("  СБОРЩИК ПЛАТФОРМЫ «МИР МИР» (v5.1)")
+        print("  СБОРЩИК ПЛАТФОРМЫ «МИР МИР» (Релиз v1.0)")
         print("=" * 64)
         mode = input("👉 [1] Только ПК | [2] ПК + GitHub | [3] Только GitHub [по умолчанию 1]: ").strip() or "1"
         if mode == "1":
@@ -1801,4 +2071,3 @@ if __name__ == "__main__":
     except Exception:
         write_file_log(f"[CRITICAL]\n{traceback.format_exc()}")
     input("\nГотово! Нажмите Enter для закрытия...")
-# === [КОНЕЦ КОДА / ФАЙЛ ЗАВЕРШЁН ПОЛНОСТЬЮ] ===

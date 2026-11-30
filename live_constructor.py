@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
 """
-АВТОНОМНЫЙ МОДУЛЬ КОНСТРУКТОРА ОКОН И ФОТО (live_constructor.py — v4.9)
+АВТОНОМНЫЙ МОДУЛЬ КОНСТРУКТОРА ОКОН И ФОТО (live_constructor.py — Релиз v1.0)
 Генерирует live_constructor.js. Работает без MutationObserver.
-Скрыт по умолчанию — включается переключателем в Шестерёнке (⚙️).
+Скрыт по умолчанию — активируется переключателем в Шестерёнке (⚙️).
 """
 import os
 import shutil
@@ -20,14 +20,14 @@ elif os.path.exists(os.path.join(DEFAULT_MIRMIR_ROOT, ".git")):
 else:
     ROOT_REPO_DIR = BASE_DIR
 
-CONSTRUCTOR_JS_V49 = r"""
+CONSTRUCTOR_JS_V10 = r"""
 // ============================================================================
-// АВТОНОМНЫЙ КОНСТРУКТОР ОКОН И ФОТО (live_constructor.js — v4.9)
-// Без MutationObserver. Рабочие +/- , сдвиг, ресайз мышью и «✅ Применить».
+// АВТОНОМНЫЙ КОНСТРУКТОР ОКОН И ФОТО (live_constructor.js — Релиз v1.0)
+// Без MutationObserver. Кнопки +/-, сдвиг, ресайз мышью, сжатие фото и «Применить».
 // ============================================================================
 (function() {
-  const LS_STATE_KEY = "mirmir_lc_state_v49";
-  const LS_ENABLED_KEY = "mirmir_lc_enabled_v49";
+  const LS_STATE_KEY = "mirmir_lc_state_v10";
+  const LS_ENABLED_KEY = "mirmir_lc_enabled_v10";
   const DEFAULT_SITE_WIDTH = 1320;
 
   window.lcActive = false;
@@ -67,7 +67,15 @@ CONSTRUCTOR_JS_V49 = r"""
   }
 
   function saveState(st) {
-    try { localStorage.setItem(LS_STATE_KEY, JSON.stringify(st)); } catch (e) {}
+    try {
+      localStorage.setItem(LS_STATE_KEY, JSON.stringify(st));
+      return true;
+    } catch (e) {
+      if (typeof showToast === "function") {
+        showToast("⚠️ Память браузера заполнена — выберите фото поменьше или сбросьте Конструктор.");
+      }
+      return false;
+    }
   }
 
   window.lcState = loadState();
@@ -80,10 +88,44 @@ CONSTRUCTOR_JS_V49 = r"""
       .replace(/"/g, "&quot;");
   }
 
+  function escJs(s) {
+    return String(s || "")
+      .replace(/\\/g, "\\\\")
+      .replace(/'/g, "\\'")
+      .replace(/"/g, "&quot;")
+      .replace(/\r?\n/g, " ");
+  }
+
   function normImgSrc(src) {
-    if (!src) return "";
+    if (!src || src.startsWith("data:")) return "";
     const i = src.indexOf("img/");
     return i !== -1 ? src.slice(i) : src;
+  }
+
+  function compressFileLocal(file, onDone) {
+    if (typeof window.compressImageFileToDataUrl === "function") {
+      window.compressImageFileToDataUrl(file, 850, 0.84, onDone);
+      return;
+    }
+    const rd = new FileReader();
+    rd.onload = function(ev) {
+      const img = new Image();
+      img.onload = function() {
+        const c = document.createElement("canvas");
+        let w = img.width, h = img.height;
+        const limit = 850;
+        if (w > limit || h > limit) {
+          if (w > h) { h = Math.round(h * limit / w); w = limit; }
+          else { w = Math.round(w * limit / h); h = limit; }
+        }
+        c.width = w;
+        c.height = h;
+        c.getContext("2d").drawImage(img, 0, 0, w, h);
+        try { onDone(c.toDataURL("image/jpeg", 0.84)); } catch (e) { onDone(ev.target.result); }
+      };
+      img.src = ev.target.result;
+    };
+    rd.readAsDataURL(file);
   }
 
   function getImgId(imgEl, idx) {
@@ -122,10 +164,10 @@ CONSTRUCTOR_JS_V49 = r"""
   }
 
   function injectStyles() {
-    let st = document.getElementById("mirmir-lc-v49-css");
+    let st = document.getElementById("mirmir-lc-v10-css");
     if (!st) {
       st = document.createElement("style");
-      st.id = "mirmir-lc-v49-css";
+      st.id = "mirmir-lc-v10-css";
       document.head.appendChild(st);
     }
     const w = window.lcState.siteWidth || DEFAULT_SITE_WIDTH;
@@ -228,13 +270,13 @@ CONSTRUCTOR_JS_V49 = r"""
       if (im.closest("#lc-photo-picker-modal") || im.closest("#super-zoom-lightbox")) return;
       const id = getImgId(im, idx);
       const srcKey = normImgSrc(im.getAttribute("src") || "");
-      const cfg = st.images[id] || st.images[srcKey];
+      const cfg = st.images[id] || (srcKey && st.images[srcKey]);
       if (!cfg) return;
 
       if (cfg.src && im.getAttribute("src") !== cfg.src) {
         im.setAttribute("src", cfg.src);
         const bg = im.parentElement ? im.parentElement.querySelector(".mirmir-nocrop-bg") : null;
-        if (bg) bg.style.backgroundImage = 'url("' + cfg.src + '")';
+        if (bg) bg.style.backgroundImage = 'url("' + cfg.src.replace(/"/g, '\\"') + '")';
       }
       const tx = Number(cfg.tx) || 0;
       const ty = Number(cfg.ty) || 0;
@@ -251,6 +293,8 @@ CONSTRUCTOR_JS_V49 = r"""
         im.style.setProperty("object-fit", "cover", "important");
       } else if (cfg.fitMode === "contain") {
         im.style.setProperty("object-fit", "contain", "important");
+      } else {
+        im.style.removeProperty("object-fit");
       }
     });
 
@@ -325,7 +369,7 @@ CONSTRUCTOR_JS_V49 = r"""
     });
 
     const specs = [
-      { sel: "#v45-main-topbar", grp: "" },
+      { sel: "#v10-main-topbar", grp: "" },
       { sel: "#hero-interior-slide-img", parent: true, grp: "" },
       { sel: "#stage-3d-box", grp: "" },
       { sel: "#hero-specials-3rows .zoom-card", grp: "hero_specials" },
@@ -408,7 +452,7 @@ CONSTRUCTOR_JS_V49 = r"""
     if (!im) return;
     const st = window.lcState;
     const srcKey = normImgSrc(im.getAttribute("src") || "");
-    const cur = st.images[imgId] || st.images[srcKey] || { tx: 0, ty: 0, scale: 100 };
+    const cur = Object.assign({ tx: 0, ty: 0, scale: 100 }, st.images[imgId] || (srcKey && st.images[srcKey]) || {});
     cur.tx = Math.max(-180, Math.min(180, (Number(cur.tx) || 0) + dx));
     cur.ty = Math.max(-180, Math.min(180, (Number(cur.ty) || 0) + dy));
     cur.scale = Math.max(60, Math.min(220, (cur.scale !== undefined ? Number(cur.scale) : 100) + dScale));
@@ -423,7 +467,7 @@ CONSTRUCTOR_JS_V49 = r"""
     if (!im) return;
     const st = window.lcState;
     const srcKey = normImgSrc(im.getAttribute("src") || "");
-    const cur = st.images[imgId] || st.images[srcKey] || { tx: 0, ty: 0, scale: 100 };
+    const cur = Object.assign({ tx: 0, ty: 0, scale: 100 }, st.images[imgId] || (srcKey && st.images[srcKey]) || {});
     cur.fitMode = cur.fitMode === "cover" ? "contain" : "cover";
     st.images[imgId] = cur;
     if (srcKey) st.images[srcKey] = cur;
@@ -489,6 +533,14 @@ CONSTRUCTOR_JS_V49 = r"""
     if (typeof showToast === "function") showToast("✅ Все изменения применены и сохранены!");
   };
 
+  window.lcClosePhotoPicker = function() {
+    const m = document.getElementById("lc-photo-picker-modal");
+    if (m) {
+      m.classList.add("hidden");
+      m.classList.remove("flex");
+    }
+  };
+
   function startDragResize(startEv, box, bid) {
     const sx = startEv.clientX, sy = startEv.clientY;
     const r = box.getBoundingClientRect();
@@ -528,23 +580,27 @@ CONSTRUCTOR_JS_V49 = r"""
     if (!im) return;
     window.lcTargetImgEl = im;
     window.lcTargetImgId = imgId;
+    try { history.pushState({ guard: "lc_picker" }, ""); } catch (e) {}
+
     let modal = document.getElementById("lc-photo-picker-modal");
     if (!modal) {
       modal = document.createElement("div");
       modal.id = "lc-photo-picker-modal";
       modal.className = "fixed inset-0 z-[230] bg-black/85 backdrop-blur-md hidden items-center justify-center p-3";
+      modal.addEventListener("click", ev => { if (ev.target === modal) window.lcClosePhotoPicker(); });
       document.body.appendChild(modal);
     }
     const pool = ((window.DATA && DATA.ready_photos) ? DATA.ready_photos : [])
       .filter(p => !p.includes("ai_v") && !p.includes("ingr_") && !p.includes("yorg_"));
+    const curVal = (im.getAttribute("src") || "").startsWith("data:") ? "" : (im.getAttribute("src") || "");
     modal.innerHTML =
       '<div class="bg-[#FDF8F2] rounded-3xl max-w-5xl w-full max-h-[88vh] flex flex-col overflow-hidden border-4 border-[#D48238]">' +
         '<div class="p-4 bg-[#2E3D28] text-white flex items-center justify-between">' +
           '<h3 class="font-serif text-xl font-bold">📸 Замена фото (' + pool.length + ' кадров)</h3>' +
-          '<button type="button" onclick="document.getElementById(\'lc-photo-picker-modal\').classList.add(\'hidden\')" class="w-8 h-8 rounded-full bg-white/15 font-bold cursor-pointer">✕</button>' +
+          '<button type="button" onclick="window.lcClosePhotoPicker()" class="w-8 h-8 rounded-full bg-white/15 hover:bg-[#D48238] font-bold cursor-pointer">✕</button>' +
         '</div>' +
         '<div class="p-3 bg-[#F6E4CE] flex flex-wrap gap-2 text-xs">' +
-          '<input id="lc-url-inp" type="text" value="' + escHtml(im.getAttribute("src") || "") + '" class="flex-1 min-w-[200px] px-3 py-1.5 rounded-xl bg-white border text-stone-900 font-bold">' +
+          '<input id="lc-url-inp" type="text" value="' + escHtml(curVal) + '" placeholder="Путь img/... или https://..." class="flex-1 min-w-[200px] px-3 py-1.5 rounded-xl bg-white border text-stone-900 font-bold">' +
           '<button type="button" onclick="window.lcApplyChosenPhoto(document.getElementById(\'lc-url-inp\').value)" class="px-3.5 py-1.5 rounded-xl bg-emerald-700 text-white font-extrabold cursor-pointer">✅ Применить URL</button>' +
           '<label class="px-3.5 py-1.5 rounded-xl bg-[#D48238] text-white font-extrabold cursor-pointer">📁 С ПК<input type="file" accept="image/*" class="hidden" onchange="window.lcUploadPcPhoto(event)"></label>' +
         '</div>' +
@@ -552,7 +608,7 @@ CONSTRUCTOR_JS_V49 = r"""
           pool.map(ph =>
             '<div class="bg-white rounded-xl p-1.5 border flex flex-col gap-1">' +
               '<div class="h-24 rounded-lg overflow-hidden bg-stone-100"><img src="' + escHtml(ph) + '" loading="lazy" class="w-full h-full object-cover"></div>' +
-              '<button type="button" onclick="window.lcApplyChosenPhoto(\'' + escHtml(ph) + '\')" class="w-full py-1 rounded-lg bg-emerald-700 text-white text-[10px] font-extrabold cursor-pointer">✅ Применить</button>' +
+              '<button type="button" onclick="window.lcApplyChosenPhoto(\'' + escJs(ph) + '\')" class="w-full py-1 rounded-lg bg-emerald-700 hover:bg-[#D48238] text-white text-[10px] font-extrabold cursor-pointer">✅ Применить</button>' +
             '</div>'
           ).join("") +
         '</div>' +
@@ -564,25 +620,35 @@ CONSTRUCTOR_JS_V49 = r"""
   window.lcApplyChosenPhoto = function(newSrc) {
     newSrc = (newSrc || "").trim();
     if (!newSrc || !window.lcTargetImgEl) return;
+    const prevCfg = window.lcState.images[window.lcTargetImgId]
+      ? Object.assign({}, window.lcState.images[window.lcTargetImgId])
+      : null;
+
+    window.lcState.images[window.lcTargetImgId] = window.lcState.images[window.lcTargetImgId] || { tx: 0, ty: 0, scale: 100 };
+    window.lcState.images[window.lcTargetImgId].src = newSrc;
+
+    if (!saveState(window.lcState)) {
+      if (prevCfg) window.lcState.images[window.lcTargetImgId] = prevCfg;
+      else delete window.lcState.images[window.lcTargetImgId];
+      return;
+    }
+
     window.lcTargetImgEl.setAttribute("src", newSrc);
     const bg = window.lcTargetImgEl.parentElement
       ? window.lcTargetImgEl.parentElement.querySelector(".mirmir-nocrop-bg")
       : null;
-    if (bg) bg.style.backgroundImage = 'url("' + newSrc + '")';
-    window.lcState.images[window.lcTargetImgId] = window.lcState.images[window.lcTargetImgId] || { tx: 0, ty: 0, scale: 100 };
-    window.lcState.images[window.lcTargetImgId].src = newSrc;
-    saveState(window.lcState);
-    const m = document.getElementById("lc-photo-picker-modal");
-    if (m) { m.classList.add("hidden"); m.classList.remove("flex"); }
+    if (bg) bg.style.backgroundImage = 'url("' + newSrc.replace(/"/g, '\\"') + '")';
+
+    window.lcClosePhotoPicker();
     if (typeof showToast === "function") showToast("✅ Фото применено!");
   };
 
   window.lcUploadPcPhoto = function(ev) {
-    const f = ev.target.files && ev.target.files[0];
+    const f = ev.target && ev.target.files && ev.target.files[0];
     if (!f) return;
-    const rd = new FileReader();
-    rd.onload = e => window.lcApplyChosenPhoto(e.target.result);
-    rd.readAsDataURL(f);
+    compressFileLocal(f, function(dataUrl) {
+      window.lcApplyChosenPhoto(dataUrl);
+    });
   };
 
   window.lcStepSiteWidth = function(delta) {
@@ -601,7 +667,7 @@ CONSTRUCTOR_JS_V49 = r"""
   };
 
   window.lcResetAll = function() {
-    if (!confirm("Сбросить все настройки Конструктора к заводским (1320px)?")) return;
+    if (!confirm("Сбросить все настройки Конструктора к базовым (1320px)?")) return;
     localStorage.removeItem(LS_STATE_KEY);
     location.reload();
   };
@@ -654,9 +720,13 @@ CONSTRUCTOR_JS_V49 = r"""
   };
 
   function hookRenders() {
-    ["openMenu", "openCafeShopModal", "renderDishes", "renderRightTwoPictureFields", "renderCategoryShowcaseAndRail", "renderNewsPosts"].forEach(fn => {
+    [
+      "openMenu", "openCafeShopModal", "renderDishes",
+      "renderRightTwoPictureFields", "renderCategoryShowcaseAndRail",
+      "renderNewsPosts", "renderInteriorSlideState"
+    ].forEach(fn => {
       const orig = window[fn];
-      if (typeof orig === "function" && !orig._lcV49) {
+      if (typeof orig === "function" && !orig._lcV10) {
         const w = function() {
           const r = orig.apply(this, arguments);
           setTimeout(() => {
@@ -665,11 +735,13 @@ CONSTRUCTOR_JS_V49 = r"""
           }, 45);
           return r;
         };
-        w._lcV49 = true;
+        w._lcV10 = true;
         window[fn] = w;
       }
     });
   }
+
+  window.addEventListener("popstate", () => { window.lcClosePhotoPicker(); });
 
   function init() {
     injectStyles();
@@ -690,8 +762,8 @@ CONSTRUCTOR_JS_V49 = r"""
 def build_constructor_js():
     js_path = os.path.join(BASE_DIR, "live_constructor.js")
     with open(js_path, "w", encoding="utf-8") as f:
-        f.write(CONSTRUCTOR_JS_V49.strip() + "\n")
-    print(f"[OK] Скомпилирован модуль конструктора: {js_path}")
+        f.write(CONSTRUCTOR_JS_V10.strip() + "\n")
+    print(f"[OK] Скомпилирован модуль конструктора (v1.0): {js_path}")
 
     if os.path.abspath(ROOT_REPO_DIR) != os.path.abspath(BASE_DIR):
         try:
@@ -706,4 +778,3 @@ if __name__ == "__main__":
     except Exception:
         traceback.print_exc()
     input("\nГотово! Нажмите Enter для закрытия...")
-# === [КОНЕЦ КОДА / ФАЙЛ ЗАВЕРШЁН ПОЛНОСТЬЮ] ===
