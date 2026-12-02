@@ -1,11 +1,12 @@
 # -*- coding: utf-8 -*-
 """
-КОМПИЛЯТОР ПЛАТФОРМЫ ВЕГАН-КАФЕ «МИР МИР» (app.py — Релиз v1.2)
-- Гротескный шрифт Plus Jakarta Sans, компактная мобильная вёрстка всех модалок.
-- Исправлены w-18 в Шестерёнке, срез чипов меню, стрелки новостей, 3D-меню и Магазин.
-- Мобильные карточки задач + таблица на ПК, автоскрытие кнопки Конструктора под модалкой.
-- Одиночный тост без наслоения, Escape, пауза и сброс таймеров слайдеров.
-- Скрытая админка (⚙️ по ?admin=1 или 5 кликам по Голубке / vv@code8) и микро-лого vv@code8.
+КОМПИЛЯТОР ПЛАТФОРМЫ ВЕГАН-КАФЕ «МИР МИР» (app.py — Релиз v1.3)
+- Живая лента категорий: минималистичные стрелки ‹ ›, плавная динамика заливки и кивок раз в 6 сек.
+- Авто-импорт, EXIF-поворот, сжатие и авто-кроп новых фото из папки 'new photos 4 add/'.
+- Живой счётчик корзины с количеством и суммой во всех панелях.
+- Полные посты ВК (full_text + photos[]) прямо на сайте: ховер-превью на ПК + модалка чтения.
+- Без логотипа vv@code8; Шестерёнка видна по умолчанию, скрывается кнопкой в админке
+  с подсказкой '?' (разблокировка: 3 клика по логотипу + пароль 'mirmirforever').
 """
 import os
 import sys
@@ -37,17 +38,25 @@ VK_PUBLIC_URL = "https://vk.com/mirmir.cafe"
 NTFY_SYNC_TOPIC = "mirmir_tz_sync_nn45_v10"
 OLD_DIRS_TO_CHECK = [DEFAULT_MIRMIR_ROOT, PARENT_DIR]
 
+NEW_PHOTOS_SPECS = [
+    ("1000042214.jpg", "cafe_shelf_interior.jpg", 0.0),
+    ("1000042215.jpg", "cafe_arch_corridor.jpg", 0.0),
+    ("1000042216.jpg", "cafe_community_board.jpg", 0.0),
+    ("1000042217.jpg", "cafe_shop_corner.jpg", 0.0),
+    ("1000042218.jpg", "cafe_shop_microgreens.jpg", 0.16),
+]
+
 MASTER_TASKS_DEFAULT = [
     {"id": "t_1", "date": "30.11.2026 12:00", "title": "1. Модульная сборка платформы (menu_data.py + template.html + app.py) и деплой на GitHub Pages", "done": True, "comment": "Чистый релиз v1.x, автоматическая синхронизация с репозиторием."},
-    {"id": "t_2", "date": "30.11.2026 12:00", "title": "2. Первый экран: слайдер зала, 3D-карусель меню и карточки сезонных спешлов", "done": True, "comment": "Умный фон без обрезки, сброс таймеров при клике, пауза при наведении и отступы 3D."},
-    {"id": "t_3", "date": "30.11.2026 12:00", "title": "3. Адаптивная мобильная шапка (1 ряд кнопок), шрифт без засечек и ширина ПК (1320px)", "done": True, "comment": "Plus Jakarta Sans, ровные сетки и минимальная виброотдача на Android."},
+    {"id": "t_2", "date": "02.12.2026 13:00", "title": "2. Первый экран: расширенный слайдер зала, 3D-карусель меню и карточки сезонных спешлов", "done": True, "comment": "Добавлены новые фото интерьера/магазина/доски, сброс таймеров и пауза при наведении."},
+    {"id": "t_3", "date": "02.12.2026 13:00", "title": "3. Адаптивная шапка, живая лента категорий (‹ › + дыхание + кивок 6 сек) и шрифт без засечек", "done": True, "comment": "Plus Jakarta Sans, динамичная заливка категорий и живой счётчик корзины с суммой."},
     {"id": "t_4", "date": "30.11.2026 12:00", "title": "4. Живая Яндекс.Карта с зелёной меткой без рекламы и стеклянные кнопки навигации", "done": True, "comment": "Открытая карта на мобильном, ориентиры проезда и кнопка скрытия плашек."},
-    {"id": "t_5", "date": "30.11.2026 12:00", "title": "5. Электронное меню, витрина разделов, Боул, Магазин и корзина внутри меню", "done": True, "comment": "Компактные карточки, не обрезаемые чипы, чистый лайтбокс, одиночный тост и Escape."},
-    {"id": "t_6", "date": "30.11.2026 12:00", "title": "6. Лента новостей ВК с автоскроллом, ручной прокруткой и кнопкой «Новые»", "done": True, "comment": "Кэширование постов, мобильные стрелки без вылета за экран и убран дубль ВК."},
-    {"id": "t_7", "date": "30.11.2026 12:00", "title": "7. Панель управления (Шестерёнка): скрытый вход, правка блюд, загрузка фото с ПК и ИИ", "done": True, "comment": "Вход по ?admin=1 или 5 кликам по Голубке/vv@code8, компактная шапка и карточки задач."},
+    {"id": "t_5", "date": "02.12.2026 13:00", "title": "5. Электронное меню, Боул, Магазин с реальным фото лавки и синхронная корзина", "done": True, "comment": "Счётчик позиций + итоговая сумма, чистый лайтбокс, одиночный тост и Escape."},
+    {"id": "t_6", "date": "02.12.2026 13:00", "title": "6. Лента новостей ВК с чтением полных постов прямо на сайте (ховер на ПК + модалка)", "done": True, "comment": "Сохранение полного текста и всех фото поста, автоскролл, стрелки и «Новые»."},
+    {"id": "t_7", "date": "02.12.2026 13:00", "title": "7. Панель управления (Шестерёнка): на виду по умолчанию, скрытие кнопкой + пароль", "done": True, "comment": "Подсказка '?' рядом с кнопкой, возврат по 3 кликам по логотипу + 'mirmirforever'."},
     {"id": "t_8", "date": "30.11.2026 12:00", "title": "8. Автономный Конструктор окон и фото (live_constructor.py)", "done": True, "comment": "Скрыт по умолчанию, включается из Шестерёнки, не перекрывает модалки."},
     {"id": "t_9", "date": "30.11.2026 12:00", "title": "9. Синхронизация задач (tz_mirmir.json ↔ ntfy.sh) и интеграция с vision_parser.py", "done": True, "comment": "Подхват утверждённых фото из approved_menu_photos.json и ведение логов."},
-    {"id": "t_10", "date": "01.12.2026 11:00", "title": "10. Полная мобильная полировка v1.2 (Шестерёнка, чипы меню, новости, Магазин и vv@code8)", "done": True, "comment": "Исправлены все замечания с видео-ревью на смартфоне."}
+    {"id": "t_10", "date": "02.12.2026 13:00", "title": "10. Релиз v1.3: живая лента, полные новости, сжатие новых фото, фикс корзины и чистый футер", "done": True, "comment": "Убрано стороннее лого, внедрены все свежие фото и UX-доработки."}
 ]
 
 
@@ -93,6 +102,67 @@ def is_junk_image_name(fn):
     if low.startswith("yorg_") and low not in ("yorg_0.jpg", "yorg_1.jpg"):
         return True
     return False
+
+
+def import_new_cafe_photos():
+    """Находит 'new photos 4 add/', сжимает фото до 1400px, обрезает палец на 1000042218 и кладёт в img/."""
+    os.makedirs("img", exist_ok=True)
+    src_folder = None
+    for base in [BASE_DIR, PARENT_DIR, DEFAULT_MIRMIR_ROOT]:
+        cand = os.path.join(base, "new photos 4 add")
+        if os.path.isdir(cand):
+            src_folder = cand
+            break
+
+    pil_ok = False
+    try:
+        from PIL import Image, ImageOps
+        pil_ok = True
+    except ImportError:
+        pass
+
+    if src_folder:
+        for src_name, dst_name, crop_bottom in NEW_PHOTOS_SPECS:
+            src_p = os.path.join(src_folder, src_name)
+            dst_p = os.path.join(BASE_DIR, "img", dst_name)
+            if not os.path.isfile(src_p):
+                continue
+            if os.path.isfile(dst_p) and os.path.getsize(dst_p) > 10000:
+                continue
+            try:
+                old_kb = round(os.path.getsize(src_p) / 1024)
+                if pil_ok:
+                    with Image.open(src_p) as im:
+                        im = ImageOps.exif_transpose(im)
+                        if im.mode not in ("RGB", "L"):
+                            im = im.convert("RGB")
+                        if crop_bottom > 0:
+                            w, h = im.size
+                            im = im.crop((0, 0, w, int(h * (1.0 - crop_bottom))))
+                        resamp = Image.Resampling.LANCZOS if hasattr(Image, "Resampling") else Image.LANCZOS
+                        im.thumbnail((1400, 1400), resamp)
+                        im.save(dst_p, "JPEG", quality=84, optimize=True)
+                    new_kb = round(os.path.getsize(dst_p) / 1024)
+                    crop_note = " (с обрезкой низа -16%)" if crop_bottom > 0 else ""
+                    write_file_log(f"[PHOTO] {src_name} -> img/{dst_name}{crop_note}: {old_kb} КБ -> {new_kb} КБ")
+                else:
+                    shutil.copy2(src_p, dst_p)
+                    write_file_log(f"[WARN] Pillow не установлен (pip install pillow) — {src_name} скопирован без сжатия ({old_kb} КБ)")
+            except Exception as e:
+                write_file_log(f"[WARN] Не удалось обработать {src_name}: {e}")
+
+    extra = {}
+    key_map = {
+        "shelf": "img/cafe_shelf_interior.jpg",
+        "corridor": "img/cafe_arch_corridor.jpg",
+        "board": "img/cafe_community_board.jpg",
+        "shop_corner": "img/cafe_shop_corner.jpg",
+        "shop_microgreens": "img/cafe_shop_microgreens.jpg",
+    }
+    for k, rel_p in key_map.items():
+        if os.path.isfile(os.path.join(BASE_DIR, rel_p)):
+            extra[k] = rel_p
+    return extra
 
 
 def prepare_and_clean_assets():
@@ -166,7 +236,7 @@ def migrate_legacy_logs_to_clean_v1():
                 shutil.copy2("tz_mirmir.json", os.path.join(LOGS_DIR, "archive_pre_v1_tz.json"))
                 old_tz = json.loads(tz_raw)
                 clean_tz = {
-                    "version": "1.2",
+                    "version": "1.3",
                     "tasks": [dict(t) for t in MASTER_TASKS_DEFAULT],
                     "dishes": old_tz.get("dishes", {}) if isinstance(old_tz, dict) else {},
                     "custom_dishes": old_tz.get("custom_dishes", []) if isinstance(old_tz, dict) else [],
@@ -207,17 +277,23 @@ def fetch_vk_wall_posts():
                 owner_id = it.get("owner_id")
                 dt_str = datetime.fromtimestamp(it.get("date", 0)).strftime("%d.%m.%Y")
                 likes = it.get("likes", {}).get("count", 25)
-                img_url = ""
+
+                img_urls = []
                 for att in it.get("attachments", []):
                     if att.get("type") == "photo" and att.get("photo", {}).get("sizes"):
-                        img_url = sorted(att["photo"]["sizes"], key=lambda s: s.get("width", 0), reverse=True)[0].get("url", "")
+                        u = sorted(att["photo"]["sizes"], key=lambda s: s.get("width", 0), reverse=True)[0].get("url", "")
+                        if u:
+                            img_urls.append(u)
+                    elif att.get("type") == "video" and att.get("video", {}).get("image") and not img_urls:
+                        u = sorted(att["video"]["image"], key=lambda s: s.get("width", 0), reverse=True)[0].get("url", "")
+                        if u:
+                            img_urls.append(u)
+                    if len(img_urls) >= 4:
                         break
-                    if att.get("type") == "video" and att.get("video", {}).get("image"):
-                        img_url = sorted(att["video"]["image"], key=lambda s: s.get("width", 0), reverse=True)[0].get("url", "")
-                        break
-                photo_local = ""
-                if img_url:
-                    fp = os.path.join("img", f"vk_{post_id}_0.jpg")
+
+                photos_local = []
+                for p_idx, img_url in enumerate(img_urls):
+                    fp = os.path.join("img", f"vk_{post_id}_{p_idx}.jpg")
                     if not os.path.exists(fp) or os.path.getsize(fp) < 4000:
                         try:
                             ir = requests.get(img_url, timeout=8)
@@ -226,9 +302,11 @@ def fetch_vk_wall_posts():
                         except Exception:
                             pass
                     if os.path.exists(fp) and os.path.getsize(fp) > 4000:
-                        photo_local = f"img/vk_{post_id}_0.jpg"
-                if not photo_local:
-                    photo_local = fallbacks[len(posts_out) % len(fallbacks)]
+                        photos_local.append(f"img/vk_{post_id}_{p_idx}.jpg")
+
+                if not photos_local:
+                    photos_local = [fallbacks[len(posts_out) % len(fallbacks)]]
+
                 first_line = txt.split("\n")[0].strip()
                 vk_link = (
                     f"https://vk.com/mirmir.cafe?w=wall{owner_id}_{post_id}"
@@ -236,9 +314,15 @@ def fetch_vk_wall_posts():
                     else VK_PUBLIC_URL
                 )
                 posts_out.append({
-                    "id": post_id, "date": dt_str, "likes": likes,
-                    "title": first_line[:68], "text": txt[:280],
-                    "photo": photo_local, "vk_url": vk_link
+                    "id": post_id,
+                    "date": dt_str,
+                    "likes": likes,
+                    "title": first_line[:74],
+                    "text": txt[:260],
+                    "full_text": txt[:4000],
+                    "photo": photos_local[0],
+                    "photos": photos_local,
+                    "vk_url": vk_link
                 })
                 if len(posts_out) >= 12:
                     break
@@ -259,6 +343,10 @@ def fetch_vk_wall_posts():
                     p["vk_url"] = VK_PUBLIC_URL
                 if not p.get("photo") or not os.path.exists(p["photo"]):
                     p["photo"] = fallbacks[i % len(fallbacks)]
+                if not p.get("full_text"):
+                    p["full_text"] = p.get("text") or ""
+                if not p.get("photos"):
+                    p["photos"] = [p["photo"]]
             return cached[:12]
         except Exception:
             pass
@@ -295,7 +383,7 @@ def fetch_ntfy_tasks_updates():
 
 
 def sync_tz_and_build_logs():
-    tz_data = {"version": "1.2", "tasks": [], "dishes": {}, "custom_dishes": [], "dish_edits": {}}
+    tz_data = {"version": "1.3", "tasks": [], "dishes": {}, "custom_dishes": [], "dish_edits": {}}
     if os.path.exists("tz_mirmir.json"):
         try:
             loaded = json.load(open("tz_mirmir.json", "r", encoding="utf-8"))
@@ -342,7 +430,7 @@ def sync_tz_and_build_logs():
             v["comment"] = sanitize_text(v.get("comment", ""))
             custom_user_tasks.append(v)
 
-    tz_data["version"] = "1.2"
+    tz_data["version"] = "1.3"
     tz_data["tasks"] = custom_user_tasks + merged
     json.dump(tz_data, open("tz_mirmir.json", "w", encoding="utf-8"), ensure_ascii=False, indent=2)
 
@@ -357,10 +445,10 @@ def sync_tz_and_build_logs():
     logs = json.load(open("build_history.json", "r", encoding="utf-8")) if os.path.exists("build_history.json") else []
     now_str = datetime.now().strftime("%d.%m.%Y %H:%M")
     logs.insert(0, {
-        "version": f"Релиз v1.2 • Сборка #{cnt}",
+        "version": f"Релиз v1.3 • Сборка #{cnt}",
         "timestamp": now_str,
-        "model": "Мобильная полировка v1.2: Шестерёнка, чипы меню, новости, 3D-блок, Магазин",
-        "status": "Починены 64px фото в Шестерёнке, 1-строчная шапка и карточки задач, срез чипов меню, стрелка новостей и перекрытие Конструктора.",
+        "model": "Релиз v1.3: живая лента категорий, полные новости, новые фото зала, корзина с суммой",
+        "status": "Убрано стороннее лого, добавлен пароль скрытия Шестерёнки, сжаты 5 новых фото, починен счётчик+сумма корзины и чтение постов ВК.",
         "stats": f"Дата сборки: {now_str}"
     })
     json.dump(logs[:40], open("build_history.json", "w", encoding="utf-8"), ensure_ascii=False, indent=2)
@@ -405,10 +493,11 @@ def upgrade_template_html_in_place(tpl_html):
         if brace_pos != -1:
             tpl_html = tpl_html[: brace_pos + 1] + "\n"
 
-    v12_js = r"""
-    // === КЛИЕНТСКОЕ ЯДРО ПЛАТФОРМЫ «МИР МИР» (Релиз v1.2) ===
+    v13_js = r"""
+    // === КЛИЕНТСКОЕ ЯДРО ПЛАТФОРМЫ «МИР МИР» (Релиз v1.3) ===
     const NTFY_SYNC_URL = "https://ntfy.sh/mirmir_tz_sync_nn45_v10";
-    const LS_ADMIN_UNLOCKED = "mirmir_admin_unlocked_v1";
+    const LS_ADMIN_HIDDEN = "mirmir_admin_hidden_v13";
+    const ADMIN_UNLOCK_PASS = "mirmirforever";
 
     window.hubActiveTab = window.hubActiveTab || "dishes72";
     window.hubDishCategoryFilter = window.hubDishCategoryFilter || "Все";
@@ -420,6 +509,7 @@ def upgrade_template_html_in_place(tpl_html):
     window.dishDiagLogs = window.dishDiagLogs || {};
     window.dishAddPanelOpen = Boolean(window.dishAddPanelOpen);
     window.editingDishIdx = null;
+    window._renderedNewsPosts = [];
 
     if (typeof window.esc !== "function") {
       window.esc = function(s) {
@@ -473,68 +563,144 @@ def upgrade_template_html_in_place(tpl_html):
       }, 2200);
     };
 
-    if (typeof window.addToCart === "function" && !window.addToCart._v12Wrapped) {
-      const _origAddToCart = window.addToCart;
-      window.addToCart = function() {
-        window.hapticTick(12);
-        const res = _origAddToCart.apply(this, arguments);
-        setTimeout(syncMainCartBadge, 30);
-        return res;
-      };
-      window.addToCart._v12Wrapped = true;
-    }
-    if (typeof window.toggleCart === "function" && !window.toggleCart._v12Wrapped) {
-      const _origToggleCart = window.toggleCart;
-      window.toggleCart = function() {
-        window.hapticTick(8);
-        return _origToggleCart.apply(this, arguments);
-      };
-      window.toggleCart._v12Wrapped = true;
+    // Живой расчёт позиций и суммы корзины напрямую из массива cart
+    let _lastKnownCartQty = -1;
+    function computeCartMetrics() {
+      let arr = null;
+      try { if (typeof cart !== "undefined" && Array.isArray(cart)) arr = cart; } catch (e) {}
+      if (!arr && Array.isArray(window.cart)) arr = window.cart;
+      if (!arr) {
+        try {
+          const raw = localStorage.getItem("mirmir_cart") || localStorage.getItem("cart");
+          const parsed = raw ? JSON.parse(raw) : null;
+          if (Array.isArray(parsed)) arr = parsed;
+        } catch (e) {}
+      }
+      if (arr) {
+        let qty = 0, sum = 0;
+        arr.forEach(it => {
+          if (!it) return;
+          const q = Number(it.qty ?? it.count ?? it.quantity ?? 1) || 1;
+          const p = Number(it.price ?? 0) || 0;
+          qty += q;
+          sum += q * p;
+        });
+        return { qty, sum };
+      }
+      const origEl = document.getElementById("cart-badge") || document.getElementById("cart-count");
+      const qty = origEl ? (parseInt(origEl.textContent.trim(), 10) || 0) : 0;
+      const totEl = document.getElementById("cart-total") || document.getElementById("cart-sum");
+      const sum = totEl ? (parseInt(totEl.textContent.replace(/[^\d]/g, ""), 10) || 0) : 0;
+      return { qty, sum };
     }
 
-    // Секретный доступ к Шестерёнке (⚙️): ?admin=1 или 5 кликов по Голубке / vv@code8
-    window.isAdminUnlocked = function() {
+    window.syncMainCartBadge = function(allowPulse) {
+      const { qty, sum } = computeCartMetrics();
+      const fmtSum = sum > 0 ? sum.toLocaleString("ru-RU") + " ₽" : "";
+      const pillText = qty > 0 ? (fmtSum ? (qty + " · " + fmtSum) : String(qty)) : "0";
+
+      const mainCnt = document.getElementById("v10-main-cart-count");
+      const floatBtn = document.getElementById("v10-floating-cart");
+      const floatCnt = document.getElementById("v10-float-cart-count");
+      const menuModalCnt = document.getElementById("v11-menu-cart-count");
+
+      if (mainCnt) mainCnt.textContent = pillText;
+      if (floatCnt) floatCnt.textContent = pillText;
+      if (menuModalCnt) menuModalCnt.textContent = pillText;
+
+      if (allowPulse && _lastKnownCartQty !== -1 && qty > _lastKnownCartQty) {
+        [mainCnt, menuModalCnt, floatCnt].forEach(el => {
+          if (!el) return;
+          el.classList.remove("v13-cart-pop");
+          void el.offsetWidth;
+          el.classList.add("v13-cart-pop");
+        });
+      }
+      _lastKnownCartQty = qty;
+
+      if (floatBtn) {
+        const hasItems = qty > 0;
+        floatBtn.classList.toggle("hidden", !hasItems);
+        floatBtn.classList.toggle("flex", hasItems);
+      }
+    };
+
+    // Обёртки всех функций изменения корзины (чтобы бейдж обновлялся мгновенно)
+    function hookCartFunctions() {
+      ["addToCart", "removeFromCart", "changeQty", "updateCartQty", "updateCart", "renderCart", "clearCart", "addBowlToCart", "addShopItemToCart", "addShopToCart"].forEach(fnName => {
+        const orig = window[fnName];
+        if (typeof orig === "function" && !orig._v13CartHooked) {
+          const wrapped = function() {
+            if (fnName.startsWith("add")) window.hapticTick(12);
+            const res = orig.apply(this, arguments);
+            setTimeout(() => window.syncMainCartBadge(fnName.startsWith("add")), 20);
+            return res;
+          };
+          wrapped._v13CartHooked = true;
+          window[fnName] = wrapped;
+        }
+      });
+      if (typeof window.toggleCart === "function" && !window.toggleCart._v13Wrapped) {
+        const _origToggleCart = window.toggleCart;
+        window.toggleCart = function() {
+          window.hapticTick(8);
+          return _origToggleCart.apply(this, arguments);
+        };
+        window.toggleCart._v13Wrapped = true;
+      }
+    }
+
+    // Шестерёнка (⚙️): ВИДНА по умолчанию; скрывается кнопкой в админке,
+    // возвращается по 3 кликам по логотипу + пароль 'mirmirforever'
+    window.isAdminHidden = function() {
       try {
         if (window.location.search.includes("admin=1")) {
-          localStorage.setItem(LS_ADMIN_UNLOCKED, "1");
-          return true;
+          localStorage.removeItem(LS_ADMIN_HIDDEN);
+          return false;
         }
-        return localStorage.getItem(LS_ADMIN_UNLOCKED) === "1";
+        return localStorage.getItem(LS_ADMIN_HIDDEN) === "1";
       } catch (e) {
         return false;
       }
     };
 
     window.applyAdminGearVisibility = function() {
-      const unlocked = window.isAdminUnlocked();
+      const hidden = window.isAdminHidden();
       document.querySelectorAll("footer button").forEach(btn => {
         const oc = btn.getAttribute("onclick") || "";
         if (oc.includes("openUnifiedSystemHub") || btn.textContent.includes("⚙")) {
-          btn.style.display = unlocked ? "inline-flex" : "none";
+          btn.style.display = hidden ? "none" : "inline-flex";
         }
       });
     };
 
-    window.lockAdminAccess = function() {
-      try { localStorage.removeItem(LS_ADMIN_UNLOCKED); } catch (e) {}
+    window.hideAdminGearWithLock = function() {
+      try { localStorage.setItem(LS_ADMIN_HIDDEN, "1"); } catch (e) {}
       if (window.setLcEnabledInHub) window.setLcEnabledInHub(false);
       window.closeUnifiedSystemHub();
       window.applyAdminGearVisibility();
-      window.showToast("🔒 Режим гостя включён (Шестерёнка скрыта)");
+      window.showToast("🔒 Шестерёнка скрыта (возврат: 3 клика по логотипу + пароль)");
     };
 
-    let _secretTapCount = 0;
-    let _secretTapTimer = null;
-    window.registerSecretAdminTap = function() {
-      _secretTapCount++;
-      if (_secretTapTimer) clearTimeout(_secretTapTimer);
-      _secretTapTimer = setTimeout(() => { _secretTapCount = 0; }, 2500);
-      if (_secretTapCount >= 5) {
-        _secretTapCount = 0;
-        try { localStorage.setItem(LS_ADMIN_UNLOCKED, "1"); } catch (e) {}
-        window.hapticTick(18);
-        window.applyAdminGearVisibility();
-        window.showToast("🔓 Панель администратора (⚙️) разблокирована");
+    let _logoTapCount = 0;
+    let _logoTapTimer = null;
+    window.registerLogoAdminTap = function() {
+      if (!window.isAdminHidden()) return;
+      _logoTapCount++;
+      if (_logoTapTimer) clearTimeout(_logoTapTimer);
+      _logoTapTimer = setTimeout(() => { _logoTapCount = 0; }, 2500);
+      if (_logoTapCount >= 3) {
+        _logoTapCount = 0;
+        window.hapticTick(15);
+        const entered = prompt("Введите пароль для возврата панели администратора:");
+        if (entered === null) return;
+        if (entered.trim() === ADMIN_UNLOCK_PASS) {
+          try { localStorage.removeItem(LS_ADMIN_HIDDEN); } catch (e) {}
+          window.applyAdminGearVisibility();
+          window.showToast("🔓 Шестерёнка (⚙️) возвращена в подвал!");
+        } else {
+          window.showToast("❌ Неверный пароль");
+        }
       }
     };
 
@@ -745,7 +911,7 @@ def upgrade_template_html_in_place(tpl_html):
       });
     }
 
-    // 3. Чистый лайтбокс (центрированный заголовок, без лишних кнопок, Escape)
+    // 3. Чистый лайтбокс (центрированный заголовок, Escape)
     window.closeSuperZoom = function() {
       const lb = document.getElementById("super-zoom-lightbox");
       if (lb) {
@@ -778,19 +944,25 @@ def upgrade_template_html_in_place(tpl_html):
         '</div>';
     };
 
-    // 4. Управляемые таймеры слайдеров (сброс при клике + пауза при наведении)
+    // 4. Расширенный слайдер интерьера (+ новые фото зала, магазина и доски) и управляемые таймеры
     let _interiorTimer = null, _interiorPaused = false;
     let _carousel3DTimer = null, _carousel3DPaused = false;
     let _specialsTimer = null, _specialsPaused = false;
 
     window.getInteriorSlidesList = function() {
-      return [
+      const ex = (DATA && DATA.extra_photos) ? DATA.extra_photos : {};
+      const slides = [
         { src: "img/ymap_org_0.jpg", title: "🏛️ Исторический кирпичный свод и уютный зал", tag: "Интерьер зала" },
         { src: "img/ymap_org_1.jpg", title: "🕊️ Фирменная кованая вывеска с белой Голубкой мира", tag: "Экстерьер у входа" },
-        { src: "img/vk_5068_0.jpg", title: "🛋️ Изумрудный велюровый диван, живой кирпич и картины", tag: "Атмосфера «Мир Мир»" },
-        { src: "img/vk_5122_0.jpg", title: "🕯️ Вечерние чаепития при свечах и редкий китайский чай", tag: "Чайная культура" },
-        { src: "img/vk_5134_0.jpg", title: "🌿 Уютное зелёное пространство для встреч и общения", tag: "Интерьер кафе" }
+        { src: "img/vk_5068_0.jpg", title: "🛋️ Изумрудный велюровый диван, живой кирпич и картины", tag: "Атмосфера «Мир Мир»" }
       ];
+      if (ex.shelf) slides.push({ src: ex.shelf, title: "🪴 Уютный уголок с поющей чашей, пледами и зеленью", tag: "Детали зала" });
+      if (ex.corridor) slides.push({ src: ex.corridor, title: "🕯️ Арочный проход в старинной кирпичной кладке", tag: "Исторический зал" });
+      if (ex.shop_corner) slides.push({ src: ex.shop_corner, title: "🛍️ Живой магазинчик: домашний тофу, хлеб и микрозелень", tag: "Магазинчик кафе" });
+      if (ex.board) slides.push({ src: ex.board, title: "🎨 Стена друзей, рисунков и творчества гостей «Мир Мир»", tag: "Комьюнити" });
+      slides.push({ src: "img/vk_5122_0.jpg", title: "🍵 Вечерние чаепития при свечах и редкий китайский чай", tag: "Чайная культура" });
+      slides.push({ src: "img/vk_5134_0.jpg", title: "🌿 Уютное зелёное пространство для встреч и общения", tag: "Интерьер кафе" });
+      return slides;
     };
 
     const _baseRenderInterior = window.renderInteriorSlideState;
@@ -801,7 +973,8 @@ def upgrade_template_html_in_place(tpl_html):
         imgEl.parentElement.style.height = "300px";
         imgEl.parentElement.style.minHeight = "300px";
         const slides = window.getInteriorSlidesList();
-        const activeSlide = slides[typeof curInteriorSlide !== "undefined" ? curInteriorSlide : 0] || slides[0];
+        const safeIdx = (typeof curInteriorSlide !== "undefined" ? curInteriorSlide : 0) % slides.length;
+        const activeSlide = slides[safeIdx] || slides[0];
         const bgDiv = imgEl.parentElement.querySelector(".mirmir-nocrop-bg");
         if (bgDiv && activeSlide) {
           bgDiv.style.backgroundImage = 'url("' + activeSlide.src + '")';
@@ -817,7 +990,7 @@ def upgrade_template_html_in_place(tpl_html):
       }, 4800);
     };
 
-    if (typeof window.stepInteriorSlide === "function" && !window.stepInteriorSlide._v12Managed) {
+    if (typeof window.stepInteriorSlide === "function" && !window.stepInteriorSlide._v13Managed) {
       const _origStepInterior = window.stepInteriorSlide;
       window.stepInteriorSlide = function(delta, isAuto) {
         _origStepInterior(delta);
@@ -827,7 +1000,7 @@ def upgrade_template_html_in_place(tpl_html):
           window.resetInteriorTimer();
         }
       };
-      window.stepInteriorSlide._v12Managed = true;
+      window.stepInteriorSlide._v13Managed = true;
     }
 
     window.reset3DTimer = function() {
@@ -837,7 +1010,7 @@ def upgrade_template_html_in_place(tpl_html):
       }, 5000);
     };
 
-    if (typeof window.step3DCarousel === "function" && !window.step3DCarousel._v12Managed) {
+    if (typeof window.step3DCarousel === "function" && !window.step3DCarousel._v13Managed) {
       const _origStep3D = window.step3DCarousel;
       window.step3DCarousel = function(delta, isAuto) {
         _origStep3D(delta);
@@ -846,7 +1019,7 @@ def upgrade_template_html_in_place(tpl_html):
           window.reset3DTimer();
         }
       };
-      window.step3DCarousel._v12Managed = true;
+      window.step3DCarousel._v13Managed = true;
     }
 
     window.resetSpecialsTimer = function() {
@@ -859,8 +1032,8 @@ def upgrade_template_html_in_place(tpl_html):
     function bindHoverPauseHandlers() {
       const intImg = document.getElementById("hero-interior-slide-img");
       const intWrap = intImg ? intImg.parentElement : null;
-      if (intWrap && !intWrap.dataset.v12HoverBound) {
-        intWrap.dataset.v12HoverBound = "1";
+      if (intWrap && !intWrap.dataset.v13HoverBound) {
+        intWrap.dataset.v13HoverBound = "1";
         intWrap.addEventListener("mouseenter", () => { _interiorPaused = true; });
         intWrap.addEventListener("mouseleave", () => { _interiorPaused = false; });
         intWrap.addEventListener("touchstart", () => { _interiorPaused = true; }, { passive: true });
@@ -869,16 +1042,16 @@ def upgrade_template_html_in_place(tpl_html):
 
       const stage3d = document.getElementById("stage-3d-box");
       const stageWrap = stage3d ? (stage3d.parentElement || stage3d) : null;
-      if (stageWrap && !stageWrap.dataset.v12HoverBound) {
-        stageWrap.dataset.v12HoverBound = "1";
+      if (stageWrap && !stageWrap.dataset.v13HoverBound) {
+        stageWrap.dataset.v13HoverBound = "1";
         stageWrap.addEventListener("mouseenter", () => { _carousel3DPaused = true; });
         stageWrap.addEventListener("mouseleave", () => { _carousel3DPaused = false; });
         stageWrap.addEventListener("touchstart", () => { _carousel3DPaused = true; }, { passive: true });
         stageWrap.addEventListener("touchend", () => { setTimeout(() => { _carousel3DPaused = false; }, 2000); }, { passive: true });
       }
 
-      if (stage3d && !stage3d.dataset.v12ZoomBound) {
-        stage3d.dataset.v12ZoomBound = "1";
+      if (stage3d && !stage3d.dataset.v13ZoomBound) {
+        stage3d.dataset.v13ZoomBound = "1";
         stage3d.classList.add("overflow-hidden", "mb-3", "rounded-2xl");
         stage3d.addEventListener("click", function(ev) {
           if (ev.target.closest("button")) return;
@@ -904,8 +1077,8 @@ def upgrade_template_html_in_place(tpl_html):
 
       const spRows = document.getElementById("hero-specials-3rows");
       const spWrap = spRows ? spRows.parentElement : null;
-      if (spWrap && !spWrap.dataset.v12HoverBound) {
-        spWrap.dataset.v12HoverBound = "1";
+      if (spWrap && !spWrap.dataset.v13HoverBound) {
+        spWrap.dataset.v13HoverBound = "1";
         spWrap.addEventListener("mouseenter", () => { _specialsPaused = true; });
         spWrap.addEventListener("mouseleave", () => { _specialsPaused = false; });
         spWrap.addEventListener("touchstart", () => { _specialsPaused = true; }, { passive: true });
@@ -913,17 +1086,82 @@ def upgrade_template_html_in_place(tpl_html):
       }
     }
 
-    // 5. Витрина разделов меню (#cat-showcase-grid) и быстрая полоса категорий
+    // 5. Живая лента категорий (стрелки ‹ › + динамическая заливка + кивок каждые 6 сек)
+    let _catsHover = false;
+    let _catsManualPauseUntil = 0;
+    let _catsAutoNudging = false;
+    let _catsNudgeTimer = null;
+
+    window.updateCatsScrollHints = function() {
+      const rail = document.getElementById("v10-quick-cats-strip");
+      const btnL = document.getElementById("v13-cats-left");
+      const btnR = document.getElementById("v13-cats-right");
+      if (!rail || !btnL || !btnR) return;
+      const maxS = rail.scrollWidth - rail.clientWidth;
+      const canL = rail.scrollLeft > 8;
+      const canR = maxS - rail.scrollLeft > 8;
+      btnL.style.opacity = canL ? "1" : "0";
+      btnL.style.pointerEvents = canL ? "auto" : "none";
+      btnR.style.opacity = canR ? "1" : "0";
+      btnR.style.pointerEvents = canR ? "auto" : "none";
+    };
+
+    window.scrollCatsStrip = function(dir) {
+      const rail = document.getElementById("v10-quick-cats-strip");
+      if (!rail) return;
+      window.hapticTick(8);
+      _catsManualPauseUntil = Date.now() + 8000;
+      rail.scrollBy({ left: dir * 210, behavior: "smooth" });
+      setTimeout(window.updateCatsScrollHints, 320);
+    };
+
+    function startCatsIdleNudge() {
+      if (_catsNudgeTimer) clearInterval(_catsNudgeTimer);
+      _catsNudgeTimer = setInterval(() => {
+        const rail = document.getElementById("v10-quick-cats-strip");
+        if (!rail || _catsHover || Date.now() < _catsManualPauseUntil) return;
+        const maxS = rail.scrollWidth - rail.clientWidth;
+        if (maxS < 16) return;
+        const delta = (rail.scrollLeft < maxS - 28) ? 26 : -26;
+        _catsAutoNudging = true;
+        rail.scrollBy({ left: delta, behavior: "smooth" });
+        setTimeout(() => {
+          if (!_catsHover && Date.now() >= _catsManualPauseUntil) {
+            rail.scrollBy({ left: -delta, behavior: "smooth" });
+          }
+          setTimeout(() => {
+            _catsAutoNudging = false;
+            window.updateCatsScrollHints();
+          }, 420);
+        }, 680);
+      }, 6000);
+    }
+
     window.renderCategoryShowcaseAndRail = function() {
       syncMenuWithCustomAndDeleted();
       const cats = Array.from(new Set((DATA.menu || []).map(d => d.category)));
       const rail = document.getElementById("v10-quick-cats-strip");
       if (rail) {
         rail.innerHTML =
-          '<button type="button" onclick="window.hapticTick(8);openMenu(\'Все\')" class="h-8 px-3 rounded-full bg-[#2E3D28] text-[#F2B880] text-xs font-semibold whitespace-nowrap inline-flex items-center flex-shrink-0 cursor-pointer">📖 Все блюда (' + DATA.menu.length + ')</button>' +
-          cats.map(c =>
-            '<button type="button" onclick="window.hapticTick(8);openMenu(\'' + escJs(c) + '\')" class="h-8 px-3 rounded-full bg-white hover:bg-amber-50 text-[#2E3D28] border border-stone-300 text-xs font-semibold whitespace-nowrap inline-flex items-center flex-shrink-0 cursor-pointer transition">' + esc(c) + '</button>'
+          '<button type="button" onclick="window.hapticTick(8);openMenu(\'Все\')" class="h-8 px-3 rounded-full bg-[#2E3D28] text-[#F2B880] text-xs font-semibold whitespace-nowrap inline-flex items-center flex-shrink-0 cursor-pointer shadow-xs">📖 Все блюда (' + DATA.menu.length + ')</button>' +
+          cats.map((c, idxC) =>
+            '<button type="button" onclick="window.hapticTick(8);openMenu(\'' + escJs(c) + '\')" style="animation-delay:' + ((idxC % 6) * 0.35).toFixed(2) + 's" class="mirmir-cat-pill-dyn h-8 px-3 rounded-full text-[#2E3D28] border text-xs font-semibold whitespace-nowrap inline-flex items-center flex-shrink-0 cursor-pointer transition">' + esc(c) + '</button>'
           ).join("");
+
+        if (!rail.dataset.v13Bound) {
+          rail.dataset.v13Bound = "1";
+          rail.addEventListener("mouseenter", () => { _catsHover = true; });
+          rail.addEventListener("mouseleave", () => { _catsHover = false; });
+          rail.addEventListener("touchstart", () => { _catsHover = true; _catsManualPauseUntil = Date.now() + 8000; }, { passive: true });
+          rail.addEventListener("touchend", () => { setTimeout(() => { _catsHover = false; }, 1500); }, { passive: true });
+          rail.addEventListener("scroll", () => {
+            if (!_catsAutoNudging) _catsManualPauseUntil = Date.now() + 7000;
+            window.updateCatsScrollHints();
+          }, { passive: true });
+          window.addEventListener("resize", window.updateCatsScrollHints);
+        }
+        setTimeout(window.updateCatsScrollHints, 120);
+        startCatsIdleNudge();
       }
 
       const grid = document.getElementById("cat-showcase-grid");
@@ -1010,9 +1248,7 @@ def upgrade_template_html_in_place(tpl_html):
       if (stage3d) {
         stage3d.style.height = "265px";
         stage3d.querySelectorAll("div, span").forEach(el => {
-          if ((el.textContent || "").includes("Страница")) {
-            el.style.fontSize = "11px";
-          }
+          if ((el.textContent || "").includes("Страница")) el.style.fontSize = "11px";
         });
       }
       bindHoverPauseHandlers();
@@ -1085,28 +1321,48 @@ def upgrade_template_html_in_place(tpl_html):
       ].join("");
     };
 
-    // 8. Гротескные стили, компактные шапки модалок, фикс Магазина, футер vv@code8
-    function syncMainCartBadge() {
-      const origEl = document.getElementById("cart-badge") || document.getElementById("cart-count");
-      const cnt = origEl ? origEl.textContent.trim() : "0";
-      const mainCnt = document.getElementById("v10-main-cart-count");
-      const floatBtn = document.getElementById("v10-floating-cart");
-      const floatCnt = document.getElementById("v10-float-cart-count");
-      const menuModalCnt = document.getElementById("v11-menu-cart-count");
-      if (mainCnt) mainCnt.textContent = cnt;
-      if (floatCnt) floatCnt.textContent = cnt;
-      if (menuModalCnt) menuModalCnt.textContent = cnt;
-      if (floatBtn) {
-        const hasItems = parseInt(cnt, 10) > 0;
-        floatBtn.classList.toggle("hidden", !hasItems);
-        floatBtn.classList.toggle("flex", hasItems);
+    // 8. Гротескные стили, живая лента категорий, баннеры Магазина/Радио, чистый футер
+    function injectAtmosphereModalBanners() {
+      const ex = (DATA && DATA.extra_photos) ? DATA.extra_photos : {};
+      const shopGrid = document.getElementById("cafe-shop-grid");
+      if (shopGrid && ex.shop_corner && !document.getElementById("v13-shop-banner")) {
+        const bn = document.createElement("div");
+        bn.id = "v13-shop-banner";
+        bn.className = "mb-3 rounded-2xl overflow-hidden border border-[#556432]/30 bg-[#1F2B1A] grid grid-cols-1 sm:grid-cols-12 items-stretch shadow-sm";
+        bn.innerHTML =
+          '<div class="sm:col-span-7 relative h-36 sm:h-40 overflow-hidden bg-[#1D2918]">' +
+            '<img src="' + esc(ex.shop_corner) + '" onclick="openSuperZoom(this.src, \'Живой магазинчик кафе Мир Мир\')" class="w-full h-full object-cover cursor-zoom-in">' +
+          '</div>' +
+          '<div class="sm:col-span-5 p-3 sm:p-4 text-[#FFFDF9] flex flex-col justify-center gap-1.5">' +
+            '<span class="text-[10px] font-bold uppercase tracking-wider text-[#F2B880]">🛍️ Живая витрина в зале</span>' +
+            '<div class="text-sm sm:text-base font-bold leading-snug">Домашний тофу, крафтовый хлеб, ореховое молоко и микрозелень</div>' +
+            (ex.shop_microgreens ? '<button type="button" onclick="openSuperZoom(\'' + escJs(ex.shop_microgreens) + '\', \'Полки с чаем, урбечем и микрозеленью\')" class="self-start mt-1 px-2.5 py-1 rounded-lg bg-white/10 hover:bg-[#D48238] text-[#F2B880] hover:text-white text-[10px] font-bold cursor-pointer transition">📸 Посмотреть полки крупно</button>' : '') +
+          '</div>';
+        shopGrid.parentElement.insertBefore(bn, shopGrid);
+      }
+
+      const radioModal = document.getElementById("radio-selector-modal");
+      const radioCard = radioModal ? radioModal.firstElementChild : null;
+      if (radioCard && ex.shelf && !document.getElementById("v13-radio-banner")) {
+        const hdr = radioCard.firstElementChild;
+        if (hdr) {
+          const rb = document.createElement("div");
+          rb.id = "v13-radio-banner";
+          rb.className = "mx-4 mt-3 rounded-2xl overflow-hidden h-28 relative border border-[#556432]/25";
+          rb.innerHTML =
+            '<img src="' + esc(ex.shelf) + '" class="w-full h-full object-cover">' +
+            '<div class="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-transparent flex items-end p-2.5">' +
+              '<span class="text-[11px] font-semibold text-[#F2B880]">🎶 Атмосфера зала «Мир Мир» для спокойного чаепития</span>' +
+            '</div>';
+          hdr.insertAdjacentElement("afterend", rb);
+        }
       }
     }
 
-    function applyV12CleanLayout() {
-      if (!document.getElementById("mirmir-v12-styles")) {
+    function applyV13CleanLayout() {
+      if (!document.getElementById("mirmir-v13-styles")) {
         const st = document.createElement("style");
-        st.id = "mirmir-v12-styles";
+        st.id = "mirmir-v13-styles";
         st.textContent = `
           html, body { min-height: auto !important; height: auto !important; }
           body, h1, h2, h3, h4, h5, h6, .font-serif {
@@ -1122,10 +1378,33 @@ def upgrade_template_html_in_place(tpl_html):
           #hero-work-badges, #hero-work-badge { display: none !important; }
           #cart-modal, #cart-drawer { z-index: 210 !important; }
 
-          /* Скрываем плавающую кнопку Конструктора, пока открыта Шестерёнка */
           body.hub-modal-open #lc-main-toggle-fab { display: none !important; }
 
-          /* Защита шапок модалок Меню, Магазина и Шестерёнки от наезда ✕ */
+          /* Плавная динамическая заливка кнопок категорий */
+          @keyframes mirmirCatBreathe {
+            0%, 100% { background-color: #FFFFFF; border-color: #D6D3D1; }
+            50% { background-color: #EBF4E3; border-color: #A5BD93; }
+          }
+          .mirmir-cat-pill-dyn {
+            background-color: #FFFFFF;
+            border-color: #D6D3D1;
+            animation: mirmirCatBreathe 5.6s ease-in-out infinite;
+          }
+          .mirmir-cat-pill-dyn:hover {
+            animation: none !important;
+            background-color: #FEF3C7 !important;
+            border-color: #D48238 !important;
+          }
+
+          /* Микро-импульс счётчика корзины */
+          @keyframes v13CartPop {
+            0% { transform: scale(1); }
+            45% { transform: scale(1.22); }
+            100% { transform: scale(1); }
+          }
+          .v13-cart-pop { animation: v13CartPop 0.28s ease; }
+
+          /* Защита шапок модалок от наезда ✕ */
           #menu-modal > div > div:first-child,
           #cafe-shop-modal > div > div:first-child,
           #unified-system-hub > div > div:first-child {
@@ -1133,7 +1412,6 @@ def upgrade_template_html_in_place(tpl_html):
             flex-shrink: 0 !important;
           }
 
-          /* Фикс сплющивания полосы категорий в Электронном меню */
           #menu-cat-tabs {
             flex-shrink: 0 !important;
             min-height: 46px !important;
@@ -1141,7 +1419,6 @@ def upgrade_template_html_in_place(tpl_html):
             align-items: center !important;
           }
 
-          /* Компактная шапка Шестерёнки и Магазина на мобильных */
           @media (max-width: 640px) {
             #unified-system-hub > div > div:first-child {
               padding: 10px 48px 10px 12px !important;
@@ -1166,7 +1443,6 @@ def upgrade_template_html_in_place(tpl_html):
             }
           }
 
-          /* Однострочная прокручиваемая лента вкладок Шестерёнки */
           #hub-top-tabs, #unified-hub-tabs {
             display: flex !important;
             flex-wrap: nowrap !important;
@@ -1180,7 +1456,6 @@ def upgrade_template_html_in_place(tpl_html):
             flex-shrink: 0 !important;
           }
 
-          /* Ровные чипы в окне Боула */
           #bowl-modal button, #bowl-modal label {
             min-height: 36px;
             display: inline-flex;
@@ -1223,7 +1498,7 @@ def upgrade_template_html_in_place(tpl_html):
         topBar.innerHTML =
           '<div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2">' +
             '<div class="flex items-center gap-2 min-w-0">' +
-              '<div class="w-9 h-9 sm:w-11 sm:h-11 rounded-full flex-shrink-0 shadow-xs cursor-pointer" data-dove-holder onclick="window.registerSecretAdminTap()"></div>' +
+              '<div class="w-9 h-9 sm:w-11 sm:h-11 rounded-full flex-shrink-0 shadow-xs cursor-pointer" data-dove-holder></div>' +
               '<div class="min-w-0 flex-1 space-y-0.5">' +
                 '<div class="flex items-baseline flex-wrap gap-x-2">' +
                   '<span class="text-xl sm:text-2xl font-bold text-[#1F2B1A] leading-none tracking-tight">Мир Мир</span>' +
@@ -1235,19 +1510,25 @@ def upgrade_template_html_in_place(tpl_html):
                 '</div>' +
               '</div>' +
             '</div>' +
-            '<div class="grid grid-cols-12 sm:flex sm:items-center gap-1.5 sm:gap-2 w-full lg:w-auto">' +
-              '<button type="button" onclick="window.hapticTick(8);openMenu(\'Все\')" class="col-span-5 sm:w-auto py-1.5 sm:py-2 px-2 sm:px-4 rounded-xl bg-[#D48238] hover:opacity-95 text-white font-bold text-[11px] sm:text-sm flex items-center justify-center gap-1 cursor-pointer shadow-xs transition whitespace-nowrap">' +
+            '<div class="flex items-center gap-1.5 sm:gap-2 w-full lg:w-auto">' +
+              '<button type="button" onclick="window.hapticTick(8);openMenu(\'Все\')" class="flex-1 lg:flex-none py-1.5 sm:py-2 px-2 sm:px-4 rounded-xl bg-[#D48238] hover:opacity-95 text-white font-bold text-[11px] sm:text-sm flex items-center justify-center gap-1 cursor-pointer shadow-xs transition whitespace-nowrap">' +
                 '<span>📖</span><span><span class="hidden sm:inline">Открыть </span>Меню (' + DATA.menu.length + ')</span>' +
               '</button>' +
-              '<button type="button" onclick="window.hapticTick(8);openCafeShopModal()" class="col-span-4 sm:w-auto py-1.5 sm:py-2 px-2 sm:px-3.5 rounded-xl bg-[#556432]/90 hover:bg-[#2E3D28] text-white font-bold text-[11px] sm:text-sm flex items-center justify-center gap-1 cursor-pointer transition whitespace-nowrap">' +
+              '<button type="button" onclick="window.hapticTick(8);openCafeShopModal()" class="flex-1 lg:flex-none py-1.5 sm:py-2 px-2 sm:px-3.5 rounded-xl bg-[#556432]/90 hover:bg-[#2E3D28] text-white font-bold text-[11px] sm:text-sm flex items-center justify-center gap-1 cursor-pointer transition whitespace-nowrap">' +
                 '<span>🛍️</span><span>Магазин<span class="hidden sm:inline"> кафе</span></span>' +
               '</button>' +
-              '<button type="button" onclick="toggleCart()" class="col-span-3 sm:w-auto py-1.5 sm:py-2 px-2 sm:px-3.5 rounded-xl bg-[#2E3D28]/95 hover:bg-black text-[#F2B880] font-bold text-[11px] sm:text-sm flex items-center justify-center gap-1 cursor-pointer transition whitespace-nowrap">' +
-                '<span>🛒</span><span class="hidden sm:inline">Корзина</span><span id="v10-main-cart-count" class="px-1.5 py-0.5 rounded-full bg-[#D48238] text-white text-[10px] leading-none">0</span>' +
+              '<button type="button" onclick="toggleCart()" class="flex-shrink-0 py-1.5 sm:py-2 px-2.5 sm:px-3.5 rounded-xl bg-[#2E3D28]/95 hover:bg-black text-[#F2B880] font-bold text-[11px] sm:text-sm flex items-center justify-center gap-1.5 cursor-pointer transition whitespace-nowrap">' +
+                '<span>🛒</span><span class="hidden sm:inline">Корзина</span><span id="v10-main-cart-count" class="px-1.5 py-0.5 rounded-full bg-[#D48238] text-white text-[10px] leading-none font-bold">0</span>' +
               '</button>' +
             '</div>' +
           '</div>' +
-          '<div id="v10-quick-cats-strip" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-1.5 border-t border-stone-200/70"></div>';
+          '<div id="v13-cats-shell" class="relative pt-1.5 border-t border-stone-200/70">' +
+            '<button id="v13-cats-left" type="button" onclick="window.scrollCatsStrip(-1)" aria-label="Влево" ' +
+              'class="absolute left-0 top-1.5 bottom-0 z-10 w-7 flex items-center justify-start pl-0.5 bg-gradient-to-r from-[#FFFDF9] via-[#FFFDF9]/90 to-transparent text-[#556432] hover:text-[#2E3D28] text-lg font-light transition-opacity duration-200 cursor-pointer" style="opacity:0;pointer-events:none;">‹</button>' +
+            '<div id="v10-quick-cats-strip" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar px-0.5 scroll-smooth"></div>' +
+            '<button id="v13-cats-right" type="button" onclick="window.scrollCatsStrip(1)" aria-label="Вправо" ' +
+              'class="absolute right-0 top-1.5 bottom-0 z-10 w-7 flex items-center justify-end pr-0.5 bg-gradient-to-l from-[#FFFDF9] via-[#FFFDF9]/90 to-transparent text-[#556432] hover:text-[#2E3D28] text-lg font-light transition-opacity duration-200 cursor-pointer" style="opacity:0;pointer-events:none;">›</button>' +
+          '</div>';
         mainEl.insertBefore(topBar, mainEl.firstChild);
       }
 
@@ -1257,7 +1538,7 @@ def upgrade_template_html_in_place(tpl_html):
         fl.type = "button";
         fl.setAttribute("onclick", "toggleCart()");
         fl.className = "hidden fixed bottom-4 left-4 z-[195] py-2.5 px-4 rounded-full bg-[#2E3D28]/95 backdrop-blur-md text-[#F2B880] border-2 border-[#F2B880]/60 font-bold text-xs items-center gap-2 shadow-2xl cursor-pointer";
-        fl.innerHTML = '<span>🛒 Корзина</span><span id="v10-float-cart-count" class="px-2 py-0.5 rounded-full bg-[#D48238] text-white">0</span>';
+        fl.innerHTML = '<span>🛒 Корзина</span><span id="v10-float-cart-count" class="px-2 py-0.5 rounded-full bg-[#D48238] text-white font-bold">0</span>';
         document.body.appendChild(fl);
       }
 
@@ -1270,17 +1551,14 @@ def upgrade_template_html_in_place(tpl_html):
         cBtn.type = "button";
         cBtn.setAttribute("onclick", "toggleCart()");
         cBtn.className = "h-9 px-3 rounded-xl bg-[#D48238] hover:opacity-95 text-white font-bold text-xs inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer shadow flex-shrink-0";
-        cBtn.innerHTML = '<span>🛒</span><span class="hidden sm:inline">Корзина</span><span id="v11-menu-cart-count" class="px-1.5 py-0.5 rounded-full bg-[#1F2B1A] text-[#F2B880] text-[10px] leading-none">0</span>';
+        cBtn.innerHTML = '<span>🛒</span><span class="hidden sm:inline">Корзина</span><span id="v11-menu-cart-count" class="px-1.5 py-0.5 rounded-full bg-[#1F2B1A] text-[#F2B880] text-[10px] leading-none font-bold">0</span>';
         p.insertBefore(cBtn, menuSearchInp);
       }
 
-      // Компактный адрес без переноса «45» в шапке Магазина кафе
       const shopModal = document.getElementById("cafe-shop-modal");
       if (shopModal) {
         shopModal.querySelectorAll("p, span").forEach(el => {
-          if ((el.textContent || "").includes("Ильинская, 45")) {
-            el.style.whiteSpace = "nowrap";
-          }
+          if ((el.textContent || "").includes("Ильинская, 45")) el.style.whiteSpace = "nowrap";
         });
       }
 
@@ -1308,8 +1586,8 @@ def upgrade_template_html_in_place(tpl_html):
       document.querySelectorAll("main section").forEach(sec => {
         if (sec.id === "v10-main-topbar" || sec.id === "news-section-wrap") return;
         if (sec.querySelector("#hero-left-col, #hero-interior-slide-img, #stage-3d-box")) return;
-        if (sec.textContent.includes("Нижний Новгород, ул. Ильинская, 45") && !sec.dataset.v12MapRebuilt) {
-          sec.dataset.v12MapRebuilt = "1";
+        if (sec.textContent.includes("Нижний Новгород, ул. Ильинская, 45") && !sec.dataset.v13MapRebuilt) {
+          sec.dataset.v13MapRebuilt = "1";
           const taxiUrl = "https://3.redirect.appmetrica.yandex.com/route?end-lat=56.322355&end-lon=43.990383&appmetrica_tracking_id=1178268795219780156";
           sec.className = "bg-[#23311E] text-[#FFFDF9] rounded-[28px] sm:rounded-[32px] p-4 sm:p-7 border-2 border-[#F2B880]/35 shadow-xl grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-6 items-stretch mt-4 mb-4";
           sec.innerHTML =
@@ -1336,32 +1614,17 @@ def upgrade_template_html_in_place(tpl_html):
         }
       });
 
+      // Подвязываем 3 клика на все логотипы (для возврата скрытой Шестерёнки с паролем)
       document.querySelectorAll("[data-dove-holder]").forEach(el => {
         if (!el.innerHTML.trim() && typeof SIGN_DOVE_SVG !== "undefined") el.innerHTML = SIGN_DOVE_SVG;
-        if (!el.dataset.v12TapBound) {
-          el.dataset.v12TapBound = "1";
-          el.addEventListener("click", () => window.registerSecretAdminTap());
+        if (!el.dataset.v13TapBound) {
+          el.dataset.v13TapBound = "1";
+          el.addEventListener("click", () => window.registerLogoAdminTap());
         }
       });
 
-      const footerEl = document.querySelector("footer");
-      if (footerEl && !document.getElementById("vv-code8-micro-badge")) {
-        const badgeWrap = document.createElement("span");
-        badgeWrap.id = "vv-code8-micro-badge";
-        badgeWrap.className = "inline-flex items-center align-middle ml-2";
-        badgeWrap.innerHTML =
-          '<button type="button" onclick="window.registerSecretAdminTap()" title="vv@code8" ' +
-            'class="inline-flex items-center px-1.5 py-0.5 rounded-md bg-[#0C120E]/90 hover:bg-[#0C120E] border border-[#33FF33]/25 hover:border-[#33FF33]/75 opacity-60 hover:opacity-100 transition select-none cursor-pointer" style="line-height:1;">' +
-            '<svg width="68" height="12" viewBox="0 0 112 20" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="vv@code8">' +
-              '<path d="M2 4 L7 16 L12 4 M7.5 4 L12.5 16 L17.5 4" stroke="#33FF33" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>' +
-              '<path d="M20.5 10 C20.5 6.5 24.5 6.5 26 10 C27.5 13.5 31.5 13.5 31.5 10 C31.5 6.5 27.5 6.5 26 10 C24.5 13.5 20.5 13.5 20.5 10 Z" stroke="#1E8E3E" stroke-width="1.8"/>' +
-              '<text x="37" y="13.5" fill="#33FF33" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11.5" font-weight="700" letter-spacing="0.4">vv@code8</text>' +
-            '</svg>' +
-          '</button>';
-        const targetRow = footerEl.querySelector("div, p") || footerEl;
-        targetRow.appendChild(badgeWrap);
-      }
       window.applyAdminGearVisibility();
+      injectAtmosphereModalBanners();
 
       [
         { id: "menu-modal", fn: "closeMenu()" },
@@ -1391,11 +1654,127 @@ def upgrade_template_html_in_place(tpl_html):
       });
     }
 
-    // 9. Лента новостей ВК (аккуратные мобильные стрелки + убран внешний дубль ВК)
+    // 9. Лента новостей ВК + полное чтение поста прямо на сайте (ховер-превью на ПК + модалка)
     const NEWS_FALLBACKS = ["img/vk_5122_0.jpg", "img/vk_5068_0.jpg", "img/vk_5128_1.jpg", "img/vk_5134_0.jpg"];
     window.newsAutoScrollPaused = false;
     window.newsManualPauseUntil = 0;
     window.newsAutoScrollStarted = false;
+
+    let _newsHoverOpenTimer = null;
+    let _newsHoverCloseTimer = null;
+
+    window.closeNewsHoverPop = function() {
+      const pop = document.getElementById("mirmir-news-hover-pop");
+      if (pop) pop.classList.add("hidden");
+      window.newsAutoScrollPaused = false;
+    };
+
+    window.scheduleNewsHoverPop = function(ev, postIdx, cardEl) {
+      if (!window.matchMedia || !window.matchMedia("(hover: hover) and (pointer: fine)").matches || window.innerWidth < 1024) return;
+      if (_newsHoverCloseTimer) { clearTimeout(_newsHoverCloseTimer); _newsHoverCloseTimer = null; }
+      if (_newsHoverOpenTimer) clearTimeout(_newsHoverOpenTimer);
+      _newsHoverOpenTimer = setTimeout(() => {
+        const p = window._renderedNewsPosts[postIdx];
+        if (!p) return;
+        let pop = document.getElementById("mirmir-news-hover-pop");
+        if (!pop) {
+          pop = document.createElement("div");
+          pop.id = "mirmir-news-hover-pop";
+          pop.className = "hidden fixed z-[240] w-[460px] max-w-[92vw] max-h-[72vh] overflow-y-auto bg-[#FFFDF9] rounded-3xl p-4 border-2 border-[#D48238] shadow-2xl space-y-2.5";
+          pop.addEventListener("mouseenter", () => {
+            if (_newsHoverCloseTimer) { clearTimeout(_newsHoverCloseTimer); _newsHoverCloseTimer = null; }
+            window.newsAutoScrollPaused = true;
+          });
+          pop.addEventListener("mouseleave", () => {
+            _newsHoverCloseTimer = setTimeout(window.closeNewsHoverPop, 180);
+          });
+          document.body.appendChild(pop);
+        }
+        const safeUrl = (p.vk_url && !p.vk_url.includes("-191992548")) ? p.vk_url : "https://vk.com/mirmir.cafe";
+        const fullTxt = p.full_text || p.text || "";
+        pop.innerHTML =
+          '<div class="flex items-center justify-between gap-2 text-[11px] font-bold text-[#D48238]">' +
+            '<span>📅 ' + esc(p.date || "Новость") + '</span>' +
+            '<div class="flex items-center gap-2"><span>❤️ ' + esc(p.likes || 25) + '</span>' +
+            '<button type="button" onclick="window.closeNewsHoverPop()" class="w-6 h-6 rounded-full bg-stone-200 hover:bg-[#D48238] hover:text-white text-stone-700 text-xs font-bold cursor-pointer">✕</button></div>' +
+          '</div>' +
+          '<h4 class="text-base font-bold text-[#1F2B1A] leading-snug">' + esc(p.title || "Новость «Мир Мир»") + '</h4>' +
+          '<p class="text-xs sm:text-[13px] text-stone-800 leading-relaxed whitespace-pre-line">' + esc(fullTxt) + '</p>' +
+          '<div class="pt-2 border-t border-stone-200 flex items-center justify-between gap-2">' +
+            '<button type="button" onclick="window.closeNewsHoverPop();window.openNewsReaderModal(' + postIdx + ')" class="px-3 py-1.5 rounded-xl bg-[#2E3D28] hover:bg-[#D48238] text-[#F2B880] hover:text-white text-xs font-bold cursor-pointer transition">📖 Открыть пост с фото</button>' +
+            '<a href="' + esc(safeUrl) + '" target="_blank" class="px-3 py-1.5 rounded-xl bg-[#0077FF] hover:bg-[#0055CC] text-white text-xs font-bold shadow">ВК ↗</a>' +
+          '</div>';
+
+        const r = cardEl.getBoundingClientRect();
+        const popW = 460;
+        let left = r.left + (r.width - popW) / 2;
+        left = Math.max(16, Math.min(window.innerWidth - popW - 16, left));
+        let top = r.top - 16;
+        if (top + 380 > window.innerHeight) top = Math.max(16, window.innerHeight - 400);
+        if (top < 16) top = 16;
+
+        pop.style.left = Math.round(left) + "px";
+        pop.style.top = Math.round(top) + "px";
+        pop.classList.remove("hidden");
+        window.newsAutoScrollPaused = true;
+      }, 420);
+    };
+
+    window.cancelNewsHoverPop = function() {
+      if (_newsHoverOpenTimer) { clearTimeout(_newsHoverOpenTimer); _newsHoverOpenTimer = null; }
+      _newsHoverCloseTimer = setTimeout(window.closeNewsHoverPop, 180);
+    };
+
+    window.closeNewsReaderModal = function() {
+      const m = document.getElementById("mirmir-news-reader-modal");
+      if (m) { m.classList.add("hidden"); m.classList.remove("flex"); }
+    };
+
+    window.openNewsReaderModal = function(postIdx) {
+      const p = window._renderedNewsPosts[postIdx];
+      if (!p) return;
+      window.closeNewsHoverPop();
+      window.hapticTick(8);
+      try { history.pushState({ guard: "news_reader" }, ""); } catch (e) {}
+
+      let m = document.getElementById("mirmir-news-reader-modal");
+      if (!m) {
+        m = document.createElement("div");
+        m.id = "mirmir-news-reader-modal";
+        m.className = "fixed inset-0 z-[250] bg-black/80 backdrop-blur-md hidden items-center justify-center p-3 sm:p-5";
+        m.addEventListener("click", ev => { if (ev.target === m) window.closeNewsReaderModal(); });
+        document.body.appendChild(m);
+      }
+      const safeUrl = (p.vk_url && !p.vk_url.includes("-191992548")) ? p.vk_url : "https://vk.com/mirmir.cafe";
+      const photos = (Array.isArray(p.photos) && p.photos.length) ? p.photos : [p.photo || NEWS_FALLBACKS[0]];
+      const fullTxt = p.full_text || p.text || "";
+
+      m.innerHTML =
+        '<div class="relative bg-[#FFFDF9] rounded-3xl max-w-2xl w-full max-h-[88vh] flex flex-col overflow-hidden border-2 border-[#D48238] shadow-2xl" onclick="event.stopPropagation()">' +
+          '<div class="bg-[#2E3D28] text-[#FFFDF9] px-5 py-3.5 pr-14 flex items-center justify-between gap-2 flex-shrink-0">' +
+            '<div class="flex items-center gap-2 text-xs font-bold text-[#F2B880]"><span>📅 ' + esc(p.date || "Новость") + '</span><span>•</span><span>❤️ ' + esc(p.likes || 25) + '</span></div>' +
+            '<button type="button" onclick="window.closeNewsReaderModal()" class="v10-top-right-close">✕</button>' +
+          '</div>' +
+          '<div class="p-4 sm:p-6 overflow-y-auto space-y-4">' +
+            '<h3 class="text-xl sm:text-2xl font-bold text-[#1F2B1A] leading-snug">' + esc(p.title || "Новость «Мир Мир»") + '</h3>' +
+            '<div class="grid ' + (photos.length > 1 ? 'grid-cols-2' : 'grid-cols-1') + ' gap-2.5">' +
+              photos.map(ph =>
+                '<div class="relative rounded-2xl overflow-hidden bg-[#1D2918] ' + (photos.length > 1 ? 'h-44' : 'h-64 sm:h-72') + '">' +
+                  '<img src="' + esc(ph) + '" onclick="openSuperZoom(this.src, \'' + escJs(p.title) + '\')" class="w-full h-full object-contain cursor-zoom-in">' +
+                '</div>'
+              ).join("") +
+            '</div>' +
+            '<div class="text-sm text-stone-800 leading-relaxed whitespace-pre-line">' + esc(fullTxt) + '</div>' +
+          '</div>' +
+          '<div class="px-5 py-3 bg-[#F6EFE6] border-t border-stone-200 flex items-center justify-between gap-2 flex-shrink-0">' +
+            '<span class="text-[11px] font-medium text-stone-500">Сообщество vk.com/mirmir.cafe</span>' +
+            '<a href="' + esc(safeUrl) + '" target="_blank" class="px-4 py-2 rounded-xl bg-[#0077FF] hover:bg-[#0055CC] text-white text-xs font-bold shadow transition">Открыть пост в ВК ↗</a>' +
+          '</div>' +
+        '</div>';
+
+      m.classList.remove("hidden");
+      m.classList.add("flex");
+    };
 
     window.scrollNewsManual = function(delta) {
       const grid = document.getElementById("posts-grid");
@@ -1434,6 +1813,7 @@ def upgrade_template_html_in_place(tpl_html):
         const t = ((p.title || "") + " " + (p.text || "")).toLowerCase();
         return !t.includes("прикрепляю наше актуальное меню") && !t.includes("актуальное меню");
       });
+      window._renderedNewsPosts = posts;
       if (!posts.length) return;
 
       const newsSec = document.getElementById("news-section-wrap") || grid.closest("section");
@@ -1451,7 +1831,6 @@ def upgrade_template_html_in_place(tpl_html):
             '<button type="button" onclick="scrollNewsManual(1)" class="w-8 h-8 rounded-full bg-[#D48238] hover:bg-[#2E3D28] text-white text-xs font-bold flex items-center justify-center flex-shrink-0 cursor-pointer">▶</button>';
           hdr.appendChild(ctrl);
         }
-        // Скрываем лишнюю внешнюю синюю кнопку ВК (внутри каждой карточки поста она уже есть)
         newsSec.querySelectorAll("a[href*='vk.com']").forEach(a => {
           if (!a.closest("#posts-grid")) a.style.display = "none";
         });
@@ -1465,22 +1844,23 @@ def upgrade_template_html_in_place(tpl_html):
 
       const loopPosts = [...posts, ...posts];
       grid.innerHTML = loopPosts.map((p, idxP) => {
+        const realIdx = idxP % posts.length;
         const safeUrl = (p.vk_url && !p.vk_url.includes("-191992548")) ? p.vk_url : "https://vk.com/mirmir.cafe";
         const fb = NEWS_FALLBACKS[idxP % NEWS_FALLBACKS.length];
         const ph = p.photo || fb;
-        return '<article class="zoom-card w-[290px] sm:w-[345px] flex-shrink-0 bg-[#FFFDF9] rounded-3xl p-4 border border-[#556432]/25 shadow-sm flex flex-col justify-between gap-3">' +
+        return '<article onclick="window.openNewsReaderModal(' + realIdx + ')" onmouseenter="window.scheduleNewsHoverPop(event,' + realIdx + ',this)" onmouseleave="window.cancelNewsHoverPop()" class="zoom-card w-[290px] sm:w-[345px] flex-shrink-0 bg-[#FFFDF9] rounded-3xl p-4 border border-[#556432]/25 shadow-sm flex flex-col justify-between gap-3 cursor-pointer">' +
           '<div class="space-y-2.5">' +
             '<div class="flex items-center justify-between text-[11px] font-bold text-[#D48238]"><span>📅 ' + esc(p.date || "Новость") + '</span><span>❤️ ' + esc(p.likes || 25) + '</span></div>' +
             '<h3 class="text-base sm:text-lg font-bold text-[#1F2B1A] leading-snug line-clamp-2">' + esc(p.title || "Событие в «Мир Мир»") + '</h3>' +
             '<div class="relative rounded-2xl overflow-hidden bg-[#1D2918] h-[220px]">' +
-              '<img src="' + esc(ph) + '" onerror="this.onerror=null;this.src=\'' + fb + '\'" onclick="openSuperZoom(this.src, \'' + escJs(p.title) + '\')" class="w-full h-full cursor-zoom-in">' +
-              '<button type="button" onclick="openSuperZoom(\'' + escJs(ph) + '\', \'' + escJs(p.title) + '\')" class="absolute bottom-2 right-2 w-8 h-8 rounded-full bg-black/75 hover:bg-[#D48238] text-white text-xs cursor-pointer">🔍</button>' +
+              '<img src="' + esc(ph) + '" onerror="this.onerror=null;this.src=\'' + fb + '\'" onclick="event.stopPropagation();openSuperZoom(this.src, \'' + escJs(p.title) + '\')" class="w-full h-full cursor-zoom-in">' +
+              '<button type="button" onclick="event.stopPropagation();openSuperZoom(\'' + escJs(ph) + '\', \'' + escJs(p.title) + '\')" class="absolute bottom-2 right-2 w-8 h-8 rounded-full bg-black/75 hover:bg-[#D48238] text-white text-xs cursor-pointer">🔍</button>' +
             '</div>' +
             '<p class="text-xs text-stone-700 leading-relaxed line-clamp-4 whitespace-pre-line">' + esc(p.text || "") + '</p>' +
           '</div>' +
-          '<div class="pt-2 border-t border-stone-200/80 flex items-center justify-between">' +
-            '<a href="' + esc(safeUrl) + '" target="_blank" class="px-2.5 py-1 rounded-lg bg-[#0077FF] hover:bg-[#0055CC] text-white text-[11px] font-bold shadow">ВК</a>' +
-            '<span class="text-[10px] font-medium text-stone-400">vk.com/mirmir.cafe</span>' +
+          '<div class="pt-2 border-t border-stone-200/80 flex items-center justify-between gap-2">' +
+            '<button type="button" onclick="event.stopPropagation();window.openNewsReaderModal(' + realIdx + ')" class="text-xs font-bold text-[#556432] hover:text-[#D48238] cursor-pointer">📖 Читать далее</button>' +
+            '<a href="' + esc(safeUrl) + '" target="_blank" onclick="event.stopPropagation()" class="px-2.5 py-1 rounded-lg bg-[#0077FF] hover:bg-[#0055CC] text-white text-[11px] font-bold shadow">ВК ↗</a>' +
           '</div>' +
         '</article>';
       }).join("");
@@ -1488,7 +1868,7 @@ def upgrade_template_html_in_place(tpl_html):
       startNewsTicker();
     };
 
-    // 10. Шестерёнка (Панель управления): компактная мобильная шапка, 64px фото, карточки задач
+    // 10. Шестерёнка (Панель управления)
     window.openUnifiedSystemHub = function(tabId) {
       try { history.pushState({ guard: "hub" }, ""); } catch (e) {}
       if (tabId) window.hubActiveTab = hubActiveTab = tabId;
@@ -2172,13 +2552,24 @@ def upgrade_template_html_in_place(tpl_html):
                 '<button type="button" onclick="if(window.setLcEnabledInHub){window.setLcEnabledInHub(true);closeUnifiedSystemHub();window.toggleLcMode(true);}" class="h-9 px-2 rounded-lg bg-[#D48238] text-white text-[10px] sm:text-[11px] font-bold whitespace-nowrap inline-flex items-center justify-center cursor-pointer">🚀 Открыть</button>' +
               '</div>' +
             '</div>' +
-            '<div class="p-3 rounded-xl bg-stone-50 border border-stone-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">' +
-              '<div class="text-xs text-stone-700"><strong>🔐 Гостевой режим:</strong> скрыть ⚙️ в подвале (открытие по ?admin=1 или 5 кликам по Голубке / vv@code8).</div>' +
-              '<button type="button" onclick="window.lockAdminAccess()" class="h-9 px-3 rounded-lg bg-stone-800 hover:bg-rose-700 text-white text-[11px] font-bold whitespace-nowrap cursor-pointer">🔒 Скрыть ⚙️</button>' +
+            '<div class="p-3 rounded-xl bg-stone-50 border border-stone-200 space-y-2">' +
+              '<div class="flex flex-wrap items-center justify-between gap-2">' +
+                '<div class="text-xs text-stone-700"><strong>🔐 Видимость Шестерёнки ⚙️:</strong> сейчас видна в подвале.</div>' +
+                '<button type="button" onclick="window.hideAdminGearWithLock()" class="h-9 px-3 rounded-lg bg-stone-800 hover:bg-rose-700 text-white text-[11px] font-bold whitespace-nowrap cursor-pointer">🔒 Скрыть Шестерёнку</button>' +
+              '</div>' +
+              '<div class="flex items-center gap-1.5 text-[11px] text-stone-500">' +
+                '<span>Как вернуть после скрытия</span>' +
+                '<span class="relative inline-flex items-center group">' +
+                  '<button type="button" onclick="this.nextElementSibling.classList.toggle(\'hidden\')" aria-label="Показать пароль" class="w-5 h-5 rounded-full bg-stone-200 hover:bg-[#2E3D28] hover:text-[#F2B880] text-stone-700 text-[11px] font-bold inline-flex items-center justify-center cursor-pointer">?</button>' +
+                  '<span class="hidden group-hover:block absolute bottom-full left-0 sm:left-auto sm:right-0 mb-2 w-60 p-2.5 rounded-xl bg-[#1B2616] text-[#FFFDF9] text-[11px] leading-snug shadow-2xl border border-[#F2B880]/45 z-50">' +
+                    'Нажмите <strong>3 раза</strong> на логотип кафе (Голубку) и введите пароль: <code class="px-1.5 py-0.5 rounded bg-black/50 text-[#F2B880] font-mono font-bold">mirmirforever</code>' +
+                  '</span>' +
+                '</span>' +
+              '</div>' +
             '</div>' +
           '</div>' +
           '<div class="bg-[#2E3D28] text-white rounded-2xl p-4 flex flex-col justify-between gap-3">' +
-            '<div><span class="text-[10px] font-bold uppercase text-[#F2B880]">ДНК ПЛАТФОРМЫ • v1.2</span><h4 class="text-lg font-bold mt-0.5">🧬 Мастер-Промпт архитектуры</h4></div>' +
+            '<div><span class="text-[10px] font-bold uppercase text-[#F2B880]">ДНК ПЛАТФОРМЫ • v1.3</span><h4 class="text-lg font-bold mt-0.5">🧬 Мастер-Промпт архитектуры</h4></div>' +
             '<div class="flex flex-wrap gap-2"><button type="button" onclick="openMasterPromptModal()" class="px-4 py-2 rounded-xl bg-[#D48238] text-white text-xs font-bold cursor-pointer">📖 Открыть Промпт</button><button type="button" onclick="downloadMasterPromptFile()" class="px-4 py-2 rounded-xl bg-white/15 text-white text-xs font-bold cursor-pointer">💾 Скачать .TXT</button></div>' +
           '</div>' +
         '</div>';
@@ -2235,8 +2626,8 @@ def upgrade_template_html_in_place(tpl_html):
     // 13. Единое закрытие верхнего окна по Escape и мобильному жесту «Назад»
     function closeTopmostModal() {
       const order = [
-        "super-zoom-lightbox", "lc-photo-picker-modal", "ready-gallery-popup",
-        "master-prompt-modal", "cart-modal", "cart-drawer",
+        "super-zoom-lightbox", "mirmir-news-reader-modal", "lc-photo-picker-modal",
+        "ready-gallery-popup", "master-prompt-modal", "cart-modal", "cart-drawer",
         "unified-system-hub", "menu-modal", "bowl-modal",
         "cafe-shop-modal", "book-table-modal", "delivery-modal", "radio-selector-modal"
       ];
@@ -2255,17 +2646,20 @@ def upgrade_template_html_in_place(tpl_html):
 
     document.addEventListener("keydown", function(ev) {
       if (ev.key === "Escape") {
+        window.closeNewsHoverPop();
         if (closeTopmostModal()) ev.preventDefault();
       }
     });
 
     window.addEventListener("popstate", () => {
+      window.closeNewsHoverPop();
       closeTopmostModal();
     });
 
     window.addEventListener("DOMContentLoaded", () => {
       syncMenuWithCustomAndDeleted();
-      applyV12CleanLayout();
+      hookCartFunctions();
+      applyV13CleanLayout();
       if (typeof applyManualOverridesToMenuData === "function") applyManualOverridesToMenuData();
       if (typeof rollRandomGastroPulse === "function") rollRandomGastroPulse();
       window.renderInteriorSlideState();
@@ -2277,14 +2671,15 @@ def upgrade_template_html_in_place(tpl_html):
       window.resetInteriorTimer();
       window.reset3DTimer();
       window.resetSpecialsTimer();
-      setInterval(syncMainCartBadge, 400);
+      window.syncMainCartBadge(false);
+      setInterval(() => window.syncMainCartBadge(false), 450);
     });
   </script>
   <script src="live_constructor.js?v=1.0"></script>
 </body>
 </html>
 """
-    return tpl_html + v12_js
+    return tpl_html + v13_js
 
 
 def build_clean_master_prompt_text():
@@ -2296,7 +2691,7 @@ def build_clean_master_prompt_text():
                 return txt
         except Exception:
             pass
-    return "ТЕХНИЧЕСКОЕ ЗАДАНИЕ (МАСТЕР-ПРОМПТ) ПЛАТФОРМЫ ВЕГАН-КАФЕ «МИР МИР» (Релиз v1.2)"
+    return "ТЕХНИЧЕСКОЕ ЗАДАНИЕ (МАСТЕР-ПРОМПТ) ПЛАТФОРМЫ ВЕГАН-КАФЕ «МИР МИР» (Релиз v1.3)"
 
 
 def sync_files_to_root_repo():
@@ -2330,8 +2725,9 @@ def sync_files_to_root_repo():
 
 def main():
     migrate_legacy_logs_to_clean_v1()
-    write_file_log("=== ЗАПУСК СБОРКИ APP.PY (Релиз v1.2) ===")
+    write_file_log("=== ЗАПУСК СБОРКИ APP.PY (Релиз v1.3) ===")
     prepare_and_clean_assets()
+    extra_photos = import_new_cafe_photos()
 
     if os.path.exists(os.path.join(BASE_DIR, "live_constructor.py")):
         try:
@@ -2376,13 +2772,21 @@ def main():
     banned_vk = ["5068_", "vk_cover", "vk_avatar", "5140_", "5138_", "5136_", "5134_", "5133_", "5129_", "5123_"]
     vk_food_photos = ["img/" + fn for fn in vk_files if not any(b in fn for b in banned_vk)]
 
+    ymap_list = [p for p in [
+        "img/ymap_org_0.jpg", "img/ymap_org_1.jpg", "img/vk_5068_0.jpg",
+        extra_photos.get("shelf", ""), extra_photos.get("corridor", ""),
+        extra_photos.get("shop_corner", ""), extra_photos.get("board", ""),
+        "img/vk_5122_0.jpg", "img/vk_5134_0.jpg"
+    ] if p and os.path.exists(p)]
+
     now_stamp = datetime.now().strftime("%d.%m.%Y %H:%M:%S")
     data_payload = {
-        "version": f"Релиз v1.2 • Сборка #{build_num} ({now_stamp})",
+        "version": f"Релиз v1.3 • Сборка #{build_num} ({now_stamp})",
         "menu": clean_menu,
         "shop": menu_data.CAFE_SHOP_ITEMS,
         "posts": fetch_vk_wall_posts(),
-        "ymap_photos": [p for p in ["img/ymap_org_0.jpg", "img/ymap_org_1.jpg", "img/vk_5068_0.jpg", "img/vk_5122_0.jpg", "img/vk_5134_0.jpg"] if os.path.exists(p)],
+        "ymap_photos": ymap_list,
+        "extra_photos": extra_photos,
         "ready_photos": ready_photos,
         "vk_food_photos": vk_food_photos,
         "menu_scans": ["img/vk_5047_0.jpg", "img/vk_5047_1.jpg", "img/vk_5047_2.jpg", "img/vk_5047_3.jpg"],
@@ -2397,7 +2801,7 @@ def main():
     open("index.html", "w", encoding="utf-8").write(final_html)
 
     sync_files_to_root_repo()
-    write_file_log(f"[OK] Сборка v1.2 #{build_num} завершена: {len(clean_menu)} блюд, {len(ready_photos)} фото, {len(data_payload['posts'])} постов ВК.")
+    write_file_log(f"[OK] Сборка v1.3 #{build_num} завершена: {len(clean_menu)} блюд, {len(ready_photos)} фото, {len(data_payload['posts'])} постов ВК.")
 
     if os.environ.get("GITHUB_ACTIONS") != "true" and "--auto" not in sys.argv:
         try:
@@ -2426,9 +2830,9 @@ def push_to_github():
         "build_history.json", "MASTER_PROMPT_MIRMIR.txt", "cache_posts.json"
     ], cwd=target, check=False)
     subprocess.run(["git", "add", "img/"], cwd=target, check=False)
-    subprocess.run(["git", "commit", "-m", f"Release MirMir v1.2 ({datetime.now().strftime('%d.%m.%Y %H:%M:%S')})"], cwd=target, check=False)
+    subprocess.run(["git", "commit", "-m", f"Release MirMir v1.3 ({datetime.now().strftime('%d.%m.%Y %H:%M:%S')})"], cwd=target, check=False)
     subprocess.run(["git", "push", "-u", "origin", "main", "--force"], cwd=target, check=False)
-    write_file_log("[OK] Деплой v1.2 в GitHub Pages (ветка main) выполнен.")
+    write_file_log("[OK] Деплой v1.3 в GitHub Pages (ветка main) выполнен.")
 
 
 if __name__ == "__main__":
@@ -2437,7 +2841,7 @@ if __name__ == "__main__":
         sys.exit(0)
     try:
         print("=" * 64)
-        print("  СБОРЩИК ПЛАТФОРМЫ «МИР МИР» (Релиз v1.2)")
+        print("  СБОРЩИК ПЛАТФОРМЫ «МИР МИР» (Релиз v1.3)")
         print("=" * 64)
         mode = input("👉 [1] Только ПК | [2] ПК + GitHub | [3] Только GitHub [по умолчанию 1]: ").strip() or "1"
         if mode == "1":
