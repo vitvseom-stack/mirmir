@@ -3012,6 +3012,174 @@
       closeTopmostModal();
     });
 
+    // === [START v13_shop_cart_fix] ===
+    (function() {
+      function parseShopPrice(val) {
+        if (typeof val === "number" && !isNaN(val)) return val;
+        const m = String(val || "").replace(/\s+/g, "").match(/\d+/);
+        return m ? parseInt(m[0], 10) : 0;
+      }
+
+      function getLiveCartRef() {
+        try {
+          if (typeof cart !== "undefined" && Array.isArray(cart)) return cart;
+        } catch (e) {}
+        if (!Array.isArray(window.cart)) window.cart = [];
+        return window.cart;
+      }
+
+      function detectQtyField() {
+        try {
+          const src = (typeof addToCart === "function") ? addToCart.toString() : "";
+          if (/\.count\b|\bcount\s*:/.test(src) && !/\.qty\b|\bqty\s*:/.test(src)) return "count";
+        } catch (e) {}
+        return "qty";
+      }
+
+      window.addShopItemToCart = function(idxOrObj) {
+        const list = (window.DATA && Array.isArray(DATA.shop)) ? DATA.shop : [];
+        let item = null;
+        let idx = -1;
+        if (typeof idxOrObj === "number") {
+          idx = idxOrObj;
+          item = list[idx];
+        } else if (typeof idxOrObj === "string") {
+          idx = list.findIndex(x => x && (String(x.id) === idxOrObj || x.name === idxOrObj));
+          item = idx !== -1 ? list[idx] : null;
+        } else if (idxOrObj && typeof idxOrObj === "object") {
+          item = idxOrObj;
+          idx = list.indexOf(item);
+        }
+        if (!item) {
+          if (typeof showToast === "function") showToast("⚠️ Товар магазина не найден");
+          return;
+        }
+
+        const c = getLiveCartRef();
+        const qtyKey = detectQtyField();
+        const priceNum = parseShopPrice(item.price);
+        const itemId = "shop_" + (item.id || (idx >= 0 ? idx : item.name));
+        const itemName = item.name || item.title || "Товар магазина";
+
+        const existing = c.find(x => x && (x.id === itemId || x.key === itemId || x.name === itemName));
+        if (existing) {
+          existing[qtyKey] = (Number(existing[qtyKey]) || 1) + 1;
+        } else {
+          const entry = {
+            id: itemId,
+            key: itemId,
+            name: itemName,
+            price: priceNum,
+            weight: item.weight || "",
+            size: item.weight || "Магазин",
+            label: item.weight || "Магазин",
+            photo: item.photo || "img/cafe_shop_corner.jpg",
+            category: "Магазин кафе"
+          };
+          entry[qtyKey] = 1;
+          c.push(entry);
+        }
+
+        ["updateCartUI", "renderCart", "updateCart", "saveCart", "syncCart"].forEach(fn => {
+          if (typeof window[fn] === "function") {
+            try { window[fn](); } catch (e) {}
+          }
+        });
+        if (typeof window.hapticTick === "function") window.hapticTick(12);
+        if (typeof window.syncMainCartBadge === "function") window.syncMainCartBadge(true);
+        if (typeof window.showToast === "function") {
+          window.showToast("🛍️ В корзине: " + itemName + (priceNum ? " (" + priceNum + " ₽)" : ""));
+        }
+      };
+
+      window.addShopToCart = window.addShopItemToCart;
+      window.addShopItem = window.addShopItemToCart;
+      window.addCafeShopItem = window.addShopItemToCart;
+
+      function bindShopModalCartButtons() {
+        const grid = document.getElementById("cafe-shop-grid");
+        const list = (window.DATA && Array.isArray(DATA.shop)) ? DATA.shop : [];
+        if (grid && list.length) {
+          const cards = Array.from(grid.children).filter(el => el.tagName !== "SCRIPT");
+          cards.forEach((card, cardIdx) => {
+            const titleEl = card.querySelector("h3, h4, strong, .font-bold");
+            const cardTitle = titleEl ? titleEl.textContent.trim().toLowerCase() : "";
+            let shopIdx = list.findIndex(it => it && it.name && cardTitle && cardTitle.includes(it.name.toLowerCase()));
+            if (shopIdx === -1 && cardIdx < list.length) shopIdx = cardIdx;
+            if (shopIdx === -1) return;
+
+            card.querySelectorAll("button").forEach(btn => {
+              if (btn.dataset.v13ShopBound) return;
+              const txt = (btn.textContent || "").toLowerCase();
+              const oc = (btn.getAttribute("onclick") || "").toLowerCase();
+              if (txt.includes("🔍") || oc.includes("opensuperzoom")) return;
+              if (txt.includes("корзин") || txt.includes("заказ") || txt.includes("купить") || txt.includes("+") || oc.includes("shop") || oc.includes("cart")) {
+                const clone = btn.cloneNode(true);
+                clone.removeAttribute("onclick");
+                clone.dataset.v13ShopBound = "1";
+                clone.addEventListener("click", function(ev) {
+                  ev.preventDefault();
+                  ev.stopPropagation();
+                  window.addShopItemToCart(shopIdx);
+                });
+                btn.replaceWith(clone);
+              }
+            });
+          });
+        }
+
+        const shopModal = document.getElementById("cafe-shop-modal");
+        const shopHeader = shopModal ? shopModal.querySelector("div > div:first-child") : null;
+        if (shopHeader && !document.getElementById("v13-shop-modal-cart-btn")) {
+          const existingBtn = Array.from(shopHeader.querySelectorAll("button")).find(b =>
+            (b.getAttribute("onclick") || "").includes("toggleCart") || (b.textContent || "").includes("Корзина")
+          );
+          if (existingBtn) {
+            existingBtn.id = "v13-shop-modal-cart-btn";
+            if (!existingBtn.querySelector("#v13-shop-cart-count")) {
+              const sp = document.createElement("span");
+              sp.id = "v13-shop-cart-count";
+              sp.className = "ml-1.5 px-1.5 py-0.5 rounded-full bg-[#1F2B1A] text-[#F2B880] text-[10px] leading-none font-bold";
+              sp.textContent = "0";
+              existingBtn.appendChild(sp);
+            }
+          } else {
+            const btn = document.createElement("button");
+            btn.id = "v13-shop-modal-cart-btn";
+            btn.type = "button";
+            btn.setAttribute("onclick", "toggleCart()");
+            btn.className = "h-9 px-3 rounded-xl bg-[#D48238] hover:opacity-95 text-white font-bold text-xs inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer shadow flex-shrink-0";
+            btn.innerHTML = '<span>🛒</span><span class="hidden sm:inline">Корзина</span><span id="v13-shop-cart-count" class="px-1.5 py-0.5 rounded-full bg-[#1F2B1A] text-[#F2B880] text-[10px] leading-none font-bold">0</span>';
+            shopHeader.appendChild(btn);
+          }
+        }
+        if (typeof window.syncMainCartBadge === "function") window.syncMainCartBadge(false);
+      }
+
+      if (typeof window.openCafeShopModal === "function" && !window.openCafeShopModal._v13ShopPatched) {
+        const _origOpenShop = window.openCafeShopModal;
+        window.openCafeShopModal = function() {
+          const res = _origOpenShop.apply(this, arguments);
+          setTimeout(bindShopModalCartButtons, 35);
+          return res;
+        };
+        window.openCafeShopModal._v13ShopPatched = true;
+      }
+
+      if (typeof window.syncMainCartBadge === "function" && !window.syncMainCartBadge._v13ShopBadge) {
+        const _origSync = window.syncMainCartBadge;
+        window.syncMainCartBadge = function(allowPulse) {
+          const res = _origSync.apply(this, arguments);
+          const mainCnt = document.getElementById("v10-main-cart-count");
+          const shopCnt = document.getElementById("v13-shop-cart-count");
+          if (mainCnt && shopCnt) shopCnt.textContent = mainCnt.textContent;
+          return res;
+        };
+        window.syncMainCartBadge._v13ShopBadge = true;
+      }
+    })();
+    // === [END v13_shop_cart_fix] ===
+
     window.addEventListener("DOMContentLoaded", () => {
       syncMenuWithCustomAndDeleted();
       hookCartFunctions();
