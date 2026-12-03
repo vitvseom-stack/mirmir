@@ -3482,6 +3482,45 @@
     })();
     // === [END v13_ios_safari_ux] ===
 
+    // === [START v13_gha_status_panel] ===
+    (function() {
+      const GHA_AUTO_ENABLED = false;
+      const GHA_WORKFLOW_URL = 'https://github.com/vitvseom-stack/mirmir/actions/workflows/update_vk.yml';
+
+      function injectGhaEngineeringBar() {
+        const hub = document.getElementById('unified-system-hub');
+        if (!hub) return;
+        const card = hub.querySelector(':scope > div') || hub.firstElementChild;
+        if (!card || document.getElementById('v13-gha-eng-bar')) return;
+
+        const bar = document.createElement('div');
+        bar.id = 'v13-gha-eng-bar';
+        bar.className = 'px-3 sm:px-5 py-2.5 border-t border-[#556432]/20 bg-[#F7E7D5]/85 flex flex-wrap items-center justify-between gap-2 text-xs';
+        const badge = GHA_AUTO_ENABLED
+          ? '<span class="px-2 py-0.5 rounded-full bg-emerald-700 text-white font-bold">🟢 ВКЛ (2 раза/день)</span>'
+          : '<span class="px-2 py-0.5 rounded-full bg-amber-700 text-white font-bold">⏸️ НА ПАУЗЕ</span>';
+
+        bar.innerHTML =
+          '<div class="flex items-center flex-wrap gap-2 text-[#2E3D28]">' +
+            '<span class="font-bold">🤖 Автообновление ВК (GitHub Actions):</span>' +
+            badge +
+            '<span class="text-[11px] opacity-75">Переключить: run.bat → [9] или на GitHub</span>' +
+          '</div>' +
+          '<a href="' + GHA_WORKFLOW_URL + '" target="_blank" ' +
+            'class="px-3 py-1 rounded-xl bg-[#2E3D28] hover:bg-[#556432] text-[#F2B880] font-bold transition whitespace-nowrap">' +
+            'Открыть в GitHub Actions ↗</a>';
+        card.appendChild(bar);
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', () => setTimeout(injectGhaEngineeringBar, 250));
+      } else {
+        setTimeout(injectGhaEngineeringBar, 250);
+      }
+      setInterval(injectGhaEngineeringBar, 1200);
+    })();
+    // === [END v13_gha_status_panel] ===
+
     window.addEventListener("DOMContentLoaded", () => {
       syncMenuWithCustomAndDeleted();
       hookCartFunctions();

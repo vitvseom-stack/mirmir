@@ -1,9 +1,9 @@
 name: Auto-Update VK News (Mir Mir)
 
 on:
-  schedule:
-    # Дважды в день: ~09:15 и ~17:15 МСК (06:15 и 14:15 UTC)
-    - cron: '15 6,14 * * *'
+  # [GHA_AUTO_PAUSED] Автозапуск по расписанию отключён (включить: run.bat -> [9])
+  # schedule:
+  #   - cron: '15 6,14 * * *'
   workflow_dispatch:
 
 permissions:
