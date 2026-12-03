@@ -1,0 +1,47 @@
+name: Auto-Update VK News (Mir Mir)
+
+on:
+  schedule:
+    # Дважды в день: ~09:15 и ~17:15 МСК (06:15 и 14:15 UTC)
+    - cron: '15 6,14 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update-vk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: python -m pip install --upgrade pip requests pillow
+
+      - name: Fetch VK posts and rebuild index.html
+        env:
+          VK_TOKEN: ${{ secrets.VK_TOKEN }}
+          GITHUB_ACTIONS: "true"
+        run: python app.py --auto
+
+      - name: Commit and push only if VK content changed (or manual run)
+        run: |
+          if [ "${{ github.event_name }}" != "workflow_dispatch" ] && [ -z "$(git status --porcelain cache_posts.json img/)" ]; then
+            echo "Новых постов или фото ВК нет — коммит пропущен."
+            exit 0
+          fi
+          git config user.name "MirMir VK Bot"
+          git config user.email "bot@mirmir.cafe"
+          git add -f index.html cache_posts.json build_history.json run_counter.txt img/
+          if git diff --cached --quiet; then
+            echo "Изменений для коммита нет."
+            exit 0
+          fi
+          git commit -m "Auto-update VK news ($(date +'%d.%m.%Y %H:%M UTC'))"
+          git push origin main

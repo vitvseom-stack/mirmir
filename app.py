@@ -3296,6 +3296,7 @@ def push_to_github():
         "build_history.json", "MASTER_PROMPT_MIRMIR.txt", "cache_posts.json"
     ], cwd=target, check=False)
     subprocess.run(["git", "add", "img/"], cwd=target, check=False)
+    subprocess.run(["git", "add", "-f", ".github/"], cwd=target, check=False)
     subprocess.run(["git", "commit", "-m", f"Release MirMir v1.3 ({datetime.now().strftime('%d.%m.%Y %H:%M:%S')})"], cwd=target, check=False)
     subprocess.run(["git", "push", "-u", "origin", "main", "--force"], cwd=target, check=False)
     write_file_log("[OK] Деплой v1.3 в GitHub Pages (ветка main) выполнен.")
