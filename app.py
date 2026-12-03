@@ -2824,6 +2824,304 @@ def upgrade_template_html_in_place(tpl_html):
     })();
     // === [END v13_shop_cart_fix] ===
 
+    // === [START v13_vk_brand_assets] ===
+    (function() {
+      const AVATAR_SRC = "img/vk_brand_avatar.jpg";
+      const COVER_SRC = "img/vk_brand_cover.jpg";
+
+      function softenNewsCardsForWatermark() {
+        const grid = document.getElementById("posts-grid");
+        if (!grid) return;
+        grid.querySelectorAll("article").forEach(card => {
+          card.style.backgroundColor = "rgba(255, 253, 249, 0.90)";
+          card.style.backdropFilter = "blur(3px)";
+        });
+      }
+
+      window.applyVkBrandGraphics = function() {
+        // 1. Возвращаем круглый аватар кафе везде (и в шапке/карте, и в боковых полях экрана)
+        document.querySelectorAll("[data-dove-holder]").forEach(el => {
+          el.style.removeProperty("display");
+          if (el.dataset.vkBrandAvatarApplied === "1") return;
+          el.dataset.vkBrandAvatarApplied = "1";
+          const fallbackSvg = el.innerHTML || (typeof SIGN_DOVE_SVG !== "undefined" ? SIGN_DOVE_SVG : "");
+          const img = document.createElement("img");
+          img.src = AVATAR_SRC;
+          img.alt = "Мир Мир — Веган кафе";
+          img.className = "w-full h-full object-cover rounded-full border border-[#D48238]/60 shadow-xs";
+          img.onload = function() {
+            el.innerHTML = "";
+            el.appendChild(img);
+          };
+          img.onerror = function() {
+            if (!el.innerHTML.trim() && fallbackSvg) el.innerHTML = fallbackSvg;
+          };
+        });
+
+        // 2. Единое полотно (#F7E7D5) от Новостей до низа Меню с водяным знаком обложки ВК
+        const postsGrid = document.getElementById("posts-grid");
+        const newsSec = document.getElementById("news-section-wrap") || (postsGrid ? postsGrid.closest("section") : null);
+        const catGrid = document.getElementById("cat-showcase-grid");
+        const menuSec = catGrid ? catGrid.closest("section") : null;
+
+        if (newsSec && !document.getElementById("v13-brand-canvas-wrap")) {
+          const probe = new Image();
+          probe.onload = function() {
+            if (document.getElementById("v13-brand-canvas-wrap")) return;
+
+            ["v13-vk-brand-cover-banner", "v13-vk-brand-cover-hero", "v13-vk-bg-corner-link", "v13-cafe-pulse-bar"].forEach(oldId => {
+              const oldEl = document.getElementById(oldId);
+              if (oldEl) oldEl.remove();
+            });
+
+            const canvasWrap = document.createElement("div");
+            canvasWrap.id = "v13-brand-canvas-wrap";
+            canvasWrap.className = "relative rounded-[28px] sm:rounded-[32px] overflow-hidden border border-[#556432]/25 shadow-sm mb-5 bg-[#F7E7D5]";
+            canvasWrap.style.backgroundImage =
+              "radial-gradient(circle at 10% 58%, rgba(212, 130, 56, 0.12), transparent 38%), " +
+              "radial-gradient(circle at 90% 64%, rgba(85, 100, 50, 0.12), transparent 40%), " +
+              "radial-gradient(circle at 16% 96%, rgba(85, 100, 50, 0.12), transparent 42%), " +
+              "radial-gradient(circle at 86% 95%, rgba(212, 130, 56, 0.12), transparent 42%)";
+
+            // Слой водяного знака: обложка мягко впечатана в фон без лишней высоты
+            const wmLayer = document.createElement("div");
+            wmLayer.id = "v13-vk-watermark-layer";
+            wmLayer.className = "pointer-events-none select-none absolute inset-x-0 top-0 z-0 overflow-hidden";
+            wmLayer.style.webkitMaskImage = "linear-gradient(to bottom, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0.72) 68%, rgba(0,0,0,0) 100%)";
+            wmLayer.style.maskImage = "linear-gradient(to bottom, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0.72) 68%, rgba(0,0,0,0) 100%)";
+            wmLayer.innerHTML =
+              '<img src="' + COVER_SRC + '" alt="" aria-hidden="true" ' +
+              'class="w-full h-auto block object-contain opacity-[0.34] sm:opacity-[0.38] mix-blend-multiply">';
+
+            newsSec.parentNode.insertBefore(canvasWrap, newsSec);
+            canvasWrap.appendChild(wmLayer);
+            canvasWrap.appendChild(newsSec);
+
+            // Секция новостей прозрачная — заголовок и карточки лежат прямо поверх водяного знака
+            newsSec.className = "relative z-10 px-3 sm:px-6 pt-4 sm:pt-6 pb-3 sm:pb-4";
+            newsSec.style.background = "transparent";
+            newsSec.style.border = "none";
+            newsSec.style.boxShadow = "none";
+
+            const hdr = newsSec.firstElementChild;
+            if (hdr && hdr.id !== "posts-grid") {
+              hdr.style.background = "transparent";
+              hdr.style.border = "none";
+              hdr.style.padding = "0";
+            }
+
+            // Присоединяем секцию «Меню кафе по разделам» (до Супов и ниже) в то же полотно
+            if (menuSec && menuSec !== newsSec) {
+              canvasWrap.appendChild(menuSec);
+              menuSec.className = "relative z-10 px-3 sm:px-6 pt-3 sm:pt-4 pb-5 sm:pb-7 border-t border-[#556432]/15 mt-1";
+              menuSec.style.background = "transparent";
+              menuSec.style.borderLeft = "none";
+              menuSec.style.borderRight = "none";
+              menuSec.style.borderBottom = "none";
+              menuSec.style.boxShadow = "none";
+            }
+
+            softenNewsCardsForWatermark();
+            if (typeof window.applyNoCropAmbientPhotos === "function") {
+              setTimeout(window.applyNoCropAmbientPhotos, 80);
+            }
+          };
+          probe.src = COVER_SRC;
+        } else {
+          softenNewsCardsForWatermark();
+        }
+      };
+
+      setTimeout(window.applyVkBrandGraphics, 60);
+      setTimeout(window.applyVkBrandGraphics, 450);
+    })();
+    // === [END v13_vk_brand_assets] ===
+
+    // === [START v13_ios_safari_ux] ===
+    (function() {
+      const ua = navigator.userAgent || "";
+      const isIOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+      const hasNativeVibrate = Boolean(navigator && typeof navigator.vibrate === "function");
+
+      // 1. Тактильный отклик: на Android — родной vibrate, на iOS — Taptic Engine через <input switch>
+      let _iosTapticLabel = null;
+      let _lastTapticTs = 0;
+
+      function ensureIosTapticSwitch() {
+        if (_iosTapticLabel || !document.body) return _iosTapticLabel;
+        const lbl = document.createElement("label");
+        lbl.setAttribute("aria-hidden", "true");
+        lbl.style.cssText = "position:fixed;top:0;left:0;width:1px;height:1px;opacity:0.001;pointer-events:none;overflow:hidden;z-index:-1;";
+        const inp = document.createElement("input");
+        inp.type = "checkbox";
+        inp.setAttribute("switch", "");
+        inp.tabIndex = -1;
+        inp.setAttribute("aria-hidden", "true");
+        lbl.appendChild(inp);
+        document.body.appendChild(lbl);
+        _iosTapticLabel = lbl;
+        return lbl;
+      }
+
+      window.triggerIosTaptic = function() {
+        if (!isIOS || hasNativeVibrate) return;
+        const now = Date.now();
+        if (now - _lastTapticTs < 45) return;
+        _lastTapticTs = now;
+        try {
+          const lbl = ensureIosTapticSwitch();
+          if (lbl) lbl.click();
+        } catch (e) {}
+      };
+
+      const _prevHaptic = window.hapticTick;
+      window.hapticTick = function(ms) {
+        if (hasNativeVibrate) {
+          if (typeof _prevHaptic === "function") {
+            _prevHaptic(ms);
+          } else {
+            try { navigator.vibrate(ms || 10); } catch (e) {}
+          }
+          return;
+        }
+        if (isIOS) window.triggerIosTaptic();
+      };
+
+      if (isIOS && !hasNativeVibrate) {
+        document.addEventListener("pointerdown", function(ev) {
+          const hit = ev.target && ev.target.closest("button, a, label, [role='button'], .zoom-card");
+          if (hit) window.triggerIosTaptic();
+        }, { passive: true, capture: true });
+      }
+
+      // 2. Стили для нормальной прокрутки списков внутри модалок (особенно в iOS WebKit)
+      if (!document.getElementById("mirmir-ios-modal-scroll-css")) {
+        const st = document.createElement("style");
+        st.id = "mirmir-ios-modal-scroll-css";
+        st.textContent = `
+          #menu-modal, #cafe-shop-modal, #bowl-modal, #unified-system-hub,
+          #cart-modal, #cart-drawer, #book-table-modal, #delivery-modal,
+          #radio-selector-modal, #ready-gallery-popup, #master-prompt-modal,
+          #super-zoom-lightbox, #mirmir-news-reader-modal {
+            overscroll-behavior: contain !important;
+          }
+          #menu-modal > div, #cafe-shop-modal > div, #bowl-modal > div,
+          #unified-system-hub > div, #cart-modal > div {
+            max-height: 90dvh !important;
+            display: flex !important;
+            flex-direction: column !important;
+            overflow: hidden !important;
+          }
+          #menu-dishes-grid, #cafe-shop-grid, #hub-main-body, #unified-hub-body,
+          #menu-modal .overflow-y-auto, #cafe-shop-modal .overflow-y-auto,
+          #bowl-modal .overflow-y-auto, #unified-system-hub .overflow-y-auto,
+          #cart-modal .overflow-y-auto, #mirmir-news-reader-modal .overflow-y-auto {
+            min-height: 0 !important;
+            overflow-y: auto !important;
+            -webkit-overflow-scrolling: touch !important;
+            overscroll-behavior-y: contain !important;
+            touch-action: pan-y !important;
+          }
+          #v10-quick-cats-strip, #menu-cat-tabs, #posts-grid, #hub-top-tabs, #unified-hub-tabs {
+            -webkit-overflow-scrolling: touch !important;
+            overscroll-behavior-x: contain !important;
+          }
+        `;
+        document.head.appendChild(st);
+      }
+
+      // 3. Жёсткая фиксация подложки страницы при открытых модалках (ТОЛЬКО для iOS)
+      if (isIOS) {
+        const MODAL_IDS = [
+          "menu-modal", "cafe-shop-modal", "bowl-modal", "unified-system-hub",
+          "cart-modal", "cart-drawer", "book-table-modal", "delivery-modal",
+          "radio-selector-modal", "ready-gallery-popup", "master-prompt-modal",
+          "super-zoom-lightbox", "mirmir-news-reader-modal", "lc-photo-picker-modal"
+        ];
+
+        let _iosBodyLocked = false;
+        let _iosSavedScrollY = 0;
+
+        function isAnyModalVisible() {
+          for (let i = 0; i < MODAL_IDS.length; i++) {
+            const el = document.getElementById(MODAL_IDS[i]);
+            if (!el) continue;
+            if (!el.classList.contains("hidden") && window.getComputedStyle(el).display !== "none") {
+              return true;
+            }
+          }
+          return false;
+        }
+
+        function syncIosBodyScrollLock() {
+          if (!document.body) return;
+          const shouldLock = isAnyModalVisible();
+          if (shouldLock && !_iosBodyLocked) {
+            _iosSavedScrollY = window.scrollY || window.pageYOffset || 0;
+            _iosBodyLocked = true;
+            document.documentElement.style.overflow = "hidden";
+            document.body.style.position = "fixed";
+            document.body.style.top = "-" + _iosSavedScrollY + "px";
+            document.body.style.left = "0";
+            document.body.style.right = "0";
+            document.body.style.width = "100%";
+            document.body.style.overflow = "hidden";
+          } else if (!shouldLock && _iosBodyLocked) {
+            _iosBodyLocked = false;
+            document.documentElement.style.removeProperty("overflow");
+            document.body.style.removeProperty("position");
+            document.body.style.removeProperty("top");
+            document.body.style.removeProperty("left");
+            document.body.style.removeProperty("right");
+            document.body.style.removeProperty("width");
+            document.body.style.removeProperty("overflow");
+            window.scrollTo(0, _iosSavedScrollY);
+          }
+        }
+
+        function hasScrollableAncestor(target) {
+          let node = target;
+          while (node && node !== document.body && node !== document.documentElement) {
+            if (node.nodeType === 1) {
+              const cs = window.getComputedStyle(node);
+              const oy = cs.overflowY;
+              const ox = cs.overflowX;
+              if ((oy === "auto" || oy === "scroll") && node.scrollHeight > node.clientHeight + 2) return true;
+              if ((ox === "auto" || ox === "scroll") && node.scrollWidth > node.clientWidth + 2) return true;
+            }
+            node = node.parentElement;
+          }
+          return false;
+        }
+
+        document.addEventListener("touchmove", function(ev) {
+          if (!_iosBodyLocked) return;
+          if (!hasScrollableAncestor(ev.target)) {
+            ev.preventDefault();
+          }
+        }, { passive: false });
+
+        function attachModalObservers() {
+          if (!document.body) return;
+          const obs = new MutationObserver(syncIosBodyScrollLock);
+          MODAL_IDS.forEach(id => {
+            const el = document.getElementById(id);
+            if (el) obs.observe(el, { attributes: true, attributeFilter: ["class", "style"] });
+          });
+          obs.observe(document.body, { childList: true });
+          syncIosBodyScrollLock();
+        }
+
+        if (document.readyState === "loading") {
+          document.addEventListener("DOMContentLoaded", attachModalObservers);
+        } else {
+          attachModalObservers();
+        }
+        setInterval(syncIosBodyScrollLock, 350);
+      }
+    })();
+    // === [END v13_ios_safari_ux] ===
+
     window.addEventListener("DOMContentLoaded", () => {
       syncMenuWithCustomAndDeleted();
       hookCartFunctions();
